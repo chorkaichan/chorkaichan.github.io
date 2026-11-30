@@ -36,18 +36,30 @@ export default function LocaleRedirect({ path = '/', available = LOCALES, childr
           <meta httpEquiv="refresh" content={`0; url=${targetFor(fallback)}`} />
         </noscript>
       </Head>
-      <div className="flex justify-center mt-24 space-x-6 text-lg">
-        {available.map((locale) => (
-          <a
-            key={locale}
-            href={targetFor(locale)}
-            hrefLang={LOCALE_META[locale].htmlLang}
-            className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
-          >
-            {LOCALE_META[locale].label}
-          </a>
-        ))}
+      {/* Shown until the redirect lands, instead of a flash of the language links. */}
+      <div
+        role="status"
+        className="locale-redirect-loader fixed inset-0 flex items-center justify-center"
+      >
+        <span className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-primary-500 dark:border-gray-700 dark:border-t-primary-400" />
+        <span className="sr-only">Loading…</span>
       </div>
+      {/* Without JavaScript the meta refresh redirects; the links stay as a manual way out. */}
+      <noscript>
+        <style>{'.locale-redirect-loader{display:none}'}</style>
+        <div className="flex justify-center mt-24 space-x-6 text-lg">
+          {available.map((locale) => (
+            <a
+              key={locale}
+              href={targetFor(locale)}
+              hrefLang={LOCALE_META[locale].htmlLang}
+              className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+            >
+              {LOCALE_META[locale].label}
+            </a>
+          ))}
+        </div>
+      </noscript>
     </LocaleContext.Provider>
   )
 }
