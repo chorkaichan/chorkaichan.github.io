@@ -1,6 +1,5 @@
 import siteMetadata from '@/data/siteMetadata'
 import headerNavLinks from '@/data/headerNavLinks'
-import Logo from '@/data/logo.svg'
 import Link from './Link'
 import SectionContainer from './SectionContainer'
 import Footer from './Footer'
@@ -20,7 +19,10 @@ const LayoutWrapper = ({ children, alternates }) => {
             <Link href={localePath(locale)} aria-label={siteMetadata.headerTitle}>
               <div className="flex items-center justify-between">
                 <div className="mr-3">
-                  <Logo />
+                  {/* A small raster file instead of the old SVG, which embedded a 2917px PNG and
+                      added ~150 KB to every page's HTML and JS. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/static/images/logo-header.webp" alt="" width="60" height="43" />
                 </div>
                 {typeof siteMetadata.headerTitle === 'string' ? (
                   <div className="hidden h-6 text-2xl font-semibold md:block">

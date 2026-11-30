@@ -21,6 +21,7 @@ export default function AuthorLayout({ children, frontMatter }) {
             <Image
               src={avatar}
               alt="avatar"
+              loading="eager"
               width="192px"
               height="192px"
               className="w-48 h-48 rounded-full"

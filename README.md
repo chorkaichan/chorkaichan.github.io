@@ -101,7 +101,7 @@ You can start editing the page by modifying `pages/index.js`. The page auto-upda
 
 `data/headerNavLinks.js` - navigation links.
 
-`data/logo.svg` - replace with your own logo.
+`public/static/images/logo-header.webp` - header logo, shown at 60×43 (the file is 180×129 for high-DPI screens).
 
 `data/blog` - replace with your own blog posts.
 
