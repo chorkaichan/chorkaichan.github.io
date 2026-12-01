@@ -1,0 +1,46 @@
+---
+import { render } from 'astro:content'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Avatar from '../../components/Avatar.astro'
+import SocialIcon from '../../components/SocialIcon.astro'
+import { getAuthorEntry } from '../../lib/posts'
+import messages from '@/data/i18n'
+import { LOCALES } from '@/lib/i18n'
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }))
+}
+
+const { locale } = Astro.params
+const t = messages[locale]
+const entry = await getAuthorEntry(locale, 'default')
+const { Content } = await render(entry)
+const { name, avatar, occupation, company, email, twitter, linkedin, github } = entry.data
+---
+
+<BaseLayout locale={locale} title={`${t.about} - ${name}`} description={t.aboutDescription(name)}>
+  <div class="divide-y">
+    <div class="pt-6 pb-8 space-y-2 md:space-y-5">
+      <h1
+        class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14"
+      >
+        {t.about}
+      </h1>
+    </div>
+    <div class="items-start space-y-2 xl:grid xl:grid-cols-3 xl:gap-x-8 xl:space-y-0">
+      <div class="flex flex-col items-center pt-8 space-x-2">
+        <Avatar src={avatar} size={192} class="w-48 h-48 rounded-full" />
+        <h3 class="pt-4 pb-2 text-2xl font-bold leading-8 tracking-tight">{name}</h3>
+        <div class="text-gray-500 dark:text-gray-400">{occupation}</div>
+        <div class="text-gray-500 dark:text-gray-400">{company}</div>
+        <div class="flex pt-6 space-x-3">
+          <SocialIcon kind="mail" href={`mailto:${email}`} />
+          <SocialIcon kind="github" href={github} />
+          <SocialIcon kind="linkedin" href={linkedin} />
+          <SocialIcon kind="twitter" href={twitter} />
+        </div>
+      </div>
+      <div class="pt-8 pb-8 prose dark:prose-dark max-w-none xl:col-span-2"><Content /></div>
+    </div>
+  </div>
+</BaseLayout>

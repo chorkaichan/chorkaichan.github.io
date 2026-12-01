@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro'
+import ListLayout from '../../../../layouts/ListLayout.astro'
+import { siteMetadata } from '../../../../lib/site'
+import { getPosts } from '../../../../lib/posts'
+import { POSTS_PER_PAGE, paginate } from '../../../../lib/blog'
+import messages from '@/data/i18n'
+import { LOCALES } from '@/lib/i18n'
+
+// Pages 1 to N (page 1 too).
+export async function getStaticPaths() {
+  const paths = []
+  for (const locale of LOCALES) {
+    const totalPages = Math.ceil((await getPosts(locale)).length / POSTS_PER_PAGE)
+    for (let page = 1; page <= totalPages; page++) {
+      paths.push({ params: { locale, page: String(page) } })
+    }
+  }
+  return paths
+}
+
+const { locale, page } = Astro.params
+const t = messages[locale]
+const posts = await getPosts(locale)
+const { initialDisplayPosts, pagination } = paginate(posts, Number(page))
+---
+
+<BaseLayout locale={locale} title={siteMetadata.title} description={t.siteDescription}>
+  <ListLayout
+    locale={locale}
+    posts={posts}
+    initialDisplayPosts={initialDisplayPosts}
+    pagination={pagination}
+    title={t.allPosts}
+  />
+</BaseLayout>

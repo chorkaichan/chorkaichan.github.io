@@ -1,0 +1,31 @@
+---
+// Keeps /blog/page/<n> URLs from before the site was bilingual working.
+import LocaleRedirect from '../../../layouts/LocaleRedirect.astro'
+import { siteMetadata } from '../../../lib/site'
+import { getPosts } from '../../../lib/posts'
+import { POSTS_PER_PAGE } from '../../../lib/blog'
+import messages from '@/data/i18n'
+import { LOCALES, shareLocale } from '@/lib/i18n'
+
+export async function getStaticPaths() {
+  const totals = {}
+  for (const locale of LOCALES) {
+    totals[locale] = Math.ceil((await getPosts(locale)).length / POSTS_PER_PAGE)
+  }
+  const max = Math.max(...Object.values(totals))
+  return Array.from({ length: max }, (_, i) => ({
+    params: { page: String(i + 1) },
+    props: { available: LOCALES.filter((locale) => i + 1 <= totals[locale]) },
+  }))
+}
+
+const { page } = Astro.params
+const { available } = Astro.props
+---
+
+<LocaleRedirect
+  path={`/blog/page/${page}`}
+  available={available}
+  title={siteMetadata.title}
+  description={messages[shareLocale(available)].siteDescription}
+/>

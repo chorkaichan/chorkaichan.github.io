@@ -1,0 +1,111 @@
+---
+import Tag from '../components/Tag.astro'
+import Pagination from '../components/Pagination.astro'
+import messages from '@/data/i18n'
+import { localePath } from '@/lib/i18n'
+import formatDate from '@/lib/utils/formatDate'
+
+// Every post is in the HTML so that the search box can
+// find posts on other pages; posts outside this page start hidden. The inline script below does
+// the filtering: it filters on each keystroke and hides the pagination while searching.
+const { locale, posts, title, initialDisplayPosts = [], pagination } = Astro.props
+const t = messages[locale]
+const shown = new Set((initialDisplayPosts.length ? initialDisplayPosts : posts).map((p) => p.id))
+---
+
+<div class="divide-y" data-post-list>
+  <div class="pt-6 pb-8 space-y-2 md:space-y-5">
+    <h1
+      class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14"
+    >
+      {title}
+    </h1>
+    <div class="relative max-w-lg">
+      <input
+        aria-label={t.searchArticles}
+        type="text"
+        placeholder={t.searchArticles}
+        class="block w-full px-4 py-2 text-gray-900 bg-white border border-gray-300 rounded-md dark:border-gray-900 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-800 dark:text-gray-100"
+        data-search
+      />
+      <svg
+        class="absolute w-5 h-5 text-gray-400 right-3 top-3 dark:text-gray-300"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+      </svg>
+    </div>
+  </div>
+  <ul>
+    <span data-no-posts hidden={posts.length > 0}>{t.noPosts}</span>
+    {
+      posts.map(({ id, slug, data: { date, title, summary, tags } }) => (
+        <li
+          class="py-4"
+          hidden={!shown.has(id)}
+          data-initial={shown.has(id) ? '' : undefined}
+          data-search-text={`${title}${summary}${tags.join(' ')}`.toLowerCase()}
+        >
+          <article class="space-y-2 xl:grid xl:grid-cols-4 xl:space-y-0 xl:items-baseline">
+            <dl>
+              <dt class="sr-only">{t.publishedOn}</dt>
+              <dd class="text-base font-medium leading-6 text-gray-500 dark:text-gray-400">
+                <time datetime={new Date(date).toISOString()}>{formatDate(date, locale)}</time>
+              </dd>
+            </dl>
+            <div class="space-y-3 xl:col-span-3">
+              <div>
+                <h3 class="text-2xl font-bold leading-8 tracking-tight">
+                  <a href={localePath(locale, `/blog/${slug}`)} class="text-gray-900 dark:text-gray-100">
+                    {title}
+                  </a>
+                </h3>
+                <div class="flex flex-wrap">
+                  {tags.map((tag) => (
+                    <Tag locale={locale} text={tag} />
+                  ))}
+                </div>
+              </div>
+              <div class="prose text-gray-500 max-w-none dark:text-gray-400">{summary}</div>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+{
+  pagination && pagination.totalPages > 1 && (
+    <Pagination
+      locale={locale}
+      currentPage={pagination.currentPage}
+      totalPages={pagination.totalPages}
+    />
+  )
+}
+<script is:inline>
+  ;(function () {
+    var input = document.querySelector('[data-search]')
+    var items = document.querySelectorAll('[data-search-text]')
+    var empty = document.querySelector('[data-no-posts]')
+    var pagination = document.querySelector('[data-pagination]')
+    input.addEventListener('input', function () {
+      var query = input.value.toLowerCase()
+      var found = 0
+      items.forEach(function (item) {
+        var match = item.dataset.searchText.indexOf(query) !== -1
+        if (match) found++
+        item.hidden = query ? !match : !item.hasAttribute('data-initial')
+      })
+      empty.hidden = found > 0
+      if (pagination) pagination.hidden = Boolean(query)
+    })
+  })()
+</script>

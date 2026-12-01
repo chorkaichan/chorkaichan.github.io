@@ -1,0 +1,51 @@
+---
+import siteMetadata from '@/data/siteMetadata'
+import messages from '@/data/i18n'
+import { DEFAULT_LOCALE } from '@/lib/i18n'
+
+// Disqus comments: nothing loads until the reader presses the
+// button, so the comment area never fetches Disqus on its own, even when it scrolls into view.
+// The site uses only Disqus, so the Giscus and Utterances options are not ported.
+const { locale, slug } = Astro.props
+const t = messages[locale]
+// Japanese posts keep their pre-bilingual identifier so existing comments stay attached.
+const identifier = locale === DEFAULT_LOCALE ? slug : `${locale}/${slug}`
+const shortname = siteMetadata.comment.disqusConfig.shortname
+---
+
+<div id="comment">
+  <div class="pt-6 pb-6 text-center text-gray-700 dark:text-gray-300">
+    <button
+      type="button"
+      data-disqus-load
+      data-identifier={identifier}
+      data-language={locale}
+      data-src={`https://${shortname}.disqus.com/embed.js`}>{t.loadComments}</button
+    >
+    <div class="disqus-frame" id="disqus_thread"></div>
+  </div>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      disqus_config?: (this: { page: { url: string; identifier: string }; language: string }) => void
+    }
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-disqus-load]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const { identifier = '', language = '', src = '' } = button.dataset
+      window.disqus_config = function () {
+        this.page.url = window.location.href
+        this.page.identifier = identifier
+        this.language = language
+      }
+      const script = document.createElement('script')
+      script.src = src
+      script.setAttribute('data-timestamp', String(+new Date()))
+      script.async = true
+      document.body.appendChild(script)
+      button.remove()
+    })
+  )
+</script>

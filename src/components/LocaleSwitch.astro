@@ -1,0 +1,35 @@
+---
+import { LOCALES, LOCALE_META, swapLocale } from '@/lib/i18n'
+import messages from '@/data/i18n'
+
+// Links to the current page in the other languages. `alternates` comes from pages whose
+// counterpart is not simply the same path with another prefix (posts and tags).
+const { locale, alternates, class: className = '' } = Astro.props
+const t = messages[locale]
+const path = Astro.url.pathname
+---
+
+<nav aria-label={t.switchLanguage} class={`flex items-center text-sm ${className}`}>
+  {
+    LOCALES.map((l, i) => (
+      <span class="flex items-center">
+        {i > 0 && <span class="mx-1 text-gray-400">/</span>}
+        {l === locale ? (
+          <span aria-current="true" class="font-semibold text-gray-900 dark:text-gray-100">
+            {LOCALE_META[l].label}
+          </span>
+        ) : (
+          <a
+            href={alternates?.[l]?.href || swapLocale(path, l)}
+            hreflang={LOCALE_META[l].htmlLang}
+            lang={LOCALE_META[l].htmlLang}
+            data-locale={l}
+            class="text-gray-500 hover:text-primary-500 dark:text-gray-400 dark:hover:text-primary-400"
+          >
+            {LOCALE_META[l].label}
+          </a>
+        )}
+      </span>
+    ))
+  }
+</nav>

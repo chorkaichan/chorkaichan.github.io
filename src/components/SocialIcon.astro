@@ -1,0 +1,48 @@
+---
+// `?raw` keeps the SVGs out of the build output. A plain import inlines them too, but also writes
+// each file to _astro/, where nothing links to it.
+import Mail from './social-icons/mail.svg?raw'
+import Github from './social-icons/github.svg?raw'
+import Facebook from './social-icons/facebook.svg?raw'
+import Youtube from './social-icons/youtube.svg?raw'
+import Linkedin from './social-icons/linkedin.svg?raw'
+import Twitter from './social-icons/twitter.svg?raw'
+
+// Icons taken from: https://simpleicons.org/
+const icons = {
+  mail: Mail,
+  github: Github,
+  facebook: Facebook,
+  youtube: Youtube,
+  linkedin: Linkedin,
+  twitter: Twitter,
+}
+
+const { kind, href, size = 8 } = Astro.props
+const valid =
+  href && (kind !== 'mail' || /^mailto:\w+([.-]?\w+)@\w+([.-]?\w+)(.\w{2,3})+$/.test(href))
+const svg = icons[kind]
+const viewBox = svg?.match(/viewBox="([^"]+)"/)?.[1]
+const paths = svg
+  ?.replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '')
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+---
+
+{
+  valid && (
+    <a
+      class="text-sm text-gray-500 transition hover:text-gray-600"
+      target="_blank"
+      rel="noopener noreferrer"
+      href={href}
+    >
+      <span class="sr-only">{kind}</span>
+      <svg
+        viewBox={viewBox}
+        class={`fill-current text-gray-700 dark:text-gray-200 hover:text-blue-500 dark:hover:text-blue-400 h-${size} w-${size}`}
+        set:html={paths}
+      />
+    </a>
+  )
+}

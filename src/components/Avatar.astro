@@ -1,0 +1,23 @@
+---
+import fs from 'node:fs'
+import path from 'node:path'
+import { pictureSources } from '../integrations/pictures.mjs'
+
+// The author's picture, served as AVIF or WebP at the size it is shown and at twice that size,
+// instead of the full-size PNG.
+const { src, size, class: className } = Astro.props
+const local = src.startsWith('/static/images/') && fs.existsSync(path.join('public', src))
+const sources = local ? pictureSources(src, [size, size * 2]) : []
+---
+
+<picture>
+  {sources.map(({ type, srcset }) => <source type={type} srcset={srcset} sizes={`${size}px`} />)}
+  <img
+    src={src}
+    alt="avatar"
+    width={size}
+    height={size}
+    decoding="async"
+    class={className}
+  />
+</picture>

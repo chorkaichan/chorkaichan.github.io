@@ -1,4 +1,4 @@
-# Inspired from https://github.com/actions/starter-workflows/blob/main/pages/nextjs.yml
+# Inspired from https://github.com/actions/starter-workflows/blob/main/pages/astro.yml
 name: GitHub Pages
 
 on:
@@ -32,15 +32,15 @@ jobs:
           cache: yarn
       - id: configurepages
         uses: actions/configure-pages@v6
-      - name: Restore cache
-        uses: actions/cache@v6
-        with:
-          path: .next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/yarn.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/yarn.lock') }}-
       - run: yarn
-      # next.config.js sets `output: 'export'`, so `yarn build` writes the static site to out/.
+      # Reuse the AVIF and WebP files of the post images (src/integrations/pictures.mjs), which take
+      # most of the build time to encode. A new image misses the key and restores the previous cache.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/pictures
+          key: pictures-${{ hashFiles('public/static/images/**', 'src/integrations/pictures.mjs') }}
+          restore-keys: pictures-
+      # astro.config.mjs sets `outDir: './out'`, so `yarn build` writes the static site to out/.
       - run: yarn build
       - uses: actions/upload-pages-artifact@v5
         with:

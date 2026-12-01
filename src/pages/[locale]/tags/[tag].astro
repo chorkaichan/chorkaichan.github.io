@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import ListLayout from '../../../layouts/ListLayout.astro'
+import { siteMetadata } from '../../../lib/site'
+import { getPosts, getTags, postsWithTag, tagAlternates } from '../../../lib/posts'
+import { LOCALES, localePath } from '@/lib/i18n'
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const locale of LOCALES) {
+    for (const tag of Object.keys(await getTags(locale))) paths.push({ params: { locale, tag } })
+  }
+  return paths
+}
+
+const { locale, tag } = Astro.params
+const posts = postsWithTag(await getPosts(locale), tag)
+const alternates = await tagAlternates(tag)
+// Capitalize the first letter and turn spaces into dashes.
+const title = tag[0].toUpperCase() + tag.split(' ').join('-').slice(1)
+const description = `${tag} tags - ${siteMetadata.author}`
+---
+
+<BaseLayout
+  locale={locale}
+  alternates={alternates}
+  title={`${tag} - ${siteMetadata.author}`}
+  description={description}
+>
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title={`${description} - RSS feed`}
+    href={`${siteMetadata.siteUrl}${encodeURI(localePath(locale, `/tags/${tag}`))}feed.xml`}
+  />
+  <ListLayout locale={locale} posts={posts} title={title} />
+</BaseLayout>

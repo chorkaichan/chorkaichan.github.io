@@ -1,0 +1,27 @@
+---
+import SocialIcon from './SocialIcon.astro'
+import { siteMetadata } from '../lib/site'
+import { localePath } from '@/lib/i18n'
+
+const { locale } = Astro.props
+---
+
+<footer>
+  <div class="flex flex-col items-center mt-16">
+    <div class="flex mb-3 space-x-4">
+      <SocialIcon kind="mail" href={`mailto:${siteMetadata.email}`} size="6" />
+      <SocialIcon kind="github" href={siteMetadata.github} size="6" />
+      <SocialIcon kind="facebook" href={siteMetadata.facebook} size="6" />
+      <SocialIcon kind="youtube" href={siteMetadata.youtube} size="6" />
+      <SocialIcon kind="linkedin" href={siteMetadata.linkedin} size="6" />
+      <SocialIcon kind="twitter" href={siteMetadata.twitter} size="6" />
+    </div>
+    <div class="flex mb-8 text-sm text-gray-500 space-x-2 dark:text-gray-400">
+      <div>{siteMetadata.author}</div>
+      <div>{` • `}</div>
+      <div>{`© ${new Date().getFullYear()}`}</div>
+      <div>{` • `}</div>
+      <a href={localePath(locale)}>{siteMetadata.title}</a>
+    </div>
+  </div>
+</footer>

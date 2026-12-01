@@ -1,0 +1,13 @@
+---
+// Keeps the URL from before the site was bilingual working.
+import LocaleRedirect from '../layouts/LocaleRedirect.astro'
+import { siteMetadata } from '../lib/site'
+import messages from '@/data/i18n'
+import { SHARE_LOCALE } from '@/lib/i18n'
+---
+
+<LocaleRedirect
+  path="/projects"
+  title={`Projects - ${siteMetadata.author}`}
+  description={messages[SHARE_LOCALE].siteDescription}
+/>

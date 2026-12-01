@@ -1,0 +1,42 @@
+---
+import headerNavLinks from '@/data/headerNavLinks'
+import messages from '@/data/i18n'
+import { localePath } from '@/lib/i18n'
+import { siteMetadata } from '../lib/site'
+import LocaleSwitch from './LocaleSwitch.astro'
+import ThemeSwitch from './ThemeSwitch.astro'
+import MobileNav from './MobileNav.astro'
+
+const { locale, alternates } = Astro.props
+const t = messages[locale]
+---
+
+<header class="flex items-center justify-between py-10">
+  <div>
+    <a href={localePath(locale)} aria-label={siteMetadata.headerTitle}>
+      <div class="flex items-center justify-between">
+        <div class="mr-3">
+          <img src="/static/images/logo-header.webp" alt="" width="60" height="43" />
+        </div>
+        <div class="hidden h-6 text-2xl font-semibold md:block">{siteMetadata.headerTitle}</div>
+      </div>
+    </a>
+  </div>
+  <div class="flex items-center text-base leading-5">
+    <div class="hidden sm:block">
+      {
+        headerNavLinks.map((link) => (
+          <a
+            href={localePath(locale, link.href)}
+            class="p-1 font-medium text-gray-900 sm:p-4 dark:text-gray-100"
+          >
+            {t.nav[link.key]}
+          </a>
+        ))
+      }
+    </div>
+    <LocaleSwitch locale={locale} alternates={alternates} class="ml-1 sm:ml-2" />
+    <ThemeSwitch />
+    <MobileNav locale={locale} />
+  </div>
+</header>

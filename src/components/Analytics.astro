@@ -1,0 +1,54 @@
+---
+import siteMetadata from '@/data/siteMetadata'
+
+// The analytics set in data/siteMetadata.js, loaded once the page has loaded and the browser is
+// idle. Only production builds include them.
+const { plausibleDataDomain, simpleAnalytics, googleAnalyticsId } = siteMetadata.analytics
+const scripts = []
+if (plausibleDataDomain) {
+  scripts.push({ src: 'https://plausible.io/js/plausible.js', domain: plausibleDataDomain })
+}
+if (simpleAnalytics) scripts.push({ src: 'https://scripts.simpleanalyticscdn.com/latest.js' })
+if (googleAnalyticsId) {
+  scripts.push({ src: `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}` })
+}
+---
+
+{
+  import.meta.env.PROD && scripts.length > 0 && (
+    <script is:inline define:vars={{ scripts, googleAnalyticsId }}>
+      window.plausible =
+        window.plausible ||
+        function () {
+          ;(window.plausible.q = window.plausible.q || []).push(arguments)
+        }
+      window.sa_event =
+        window.sa_event ||
+        function () {
+          var a = [].slice.call(arguments)
+          window.sa_event.q ? window.sa_event.q.push(a) : (window.sa_event.q = [a])
+        }
+      if (googleAnalyticsId) {
+        window.dataLayer = window.dataLayer || []
+        window.gtag = function () {
+          dataLayer.push(arguments)
+        }
+        gtag('js', new Date())
+        gtag('config', googleAnalyticsId, { page_path: window.location.pathname })
+      }
+      var load = function () {
+        scripts.forEach(function (item) {
+          var script = document.createElement('script')
+          script.src = item.src
+          if (item.domain) script.setAttribute('data-domain', item.domain)
+          document.body.appendChild(script)
+        })
+      }
+      var idle = function () {
+        ;(window.requestIdleCallback || setTimeout)(load)
+      }
+      if (document.readyState === 'complete') idle()
+      else window.addEventListener('load', idle)
+    </script>
+  )
+}
