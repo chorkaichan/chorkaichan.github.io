@@ -1,161 +1,54 @@
-![tailwind-nextjs-banner](/public/static/images/twitter-card.png)
+# musicolare tech blog
 
-# Tailwind Nextjs Starter Blog
-
-[![GitHub Repo stars](https://img.shields.io/github/stars/timlrx/tailwind-nextjs-starter-blog?style=social)](https://GitHub.com/timlrx/tailwind-nextjs-starter-blog/stargazers/)
-[![GitHub forks](https://img.shields.io/github/forks/timlrx/tailwind-nextjs-starter-blog?style=social)](https://GitHub.com/timlrx/tailwind-nextjs-starter-blog/network/)
-[![Twitter URL](https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Ftwitter.com%2Ftimlrxx)](https://twitter.com/timlrxx)
-[![Sponsor](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&link=https://github.com/sponsors/timlrx)](https://github.com/sponsors/timlrx)
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/git/external?repository-url=https://github.com/timlrx/tailwind-nextjs-starter-blog)
-
-This is a [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/) blogging starter template. Probably the most feature rich nextjs markdown blogging template out there. Comes out of the box configured with the latest technologies to make technical writing a breeze. Easily configurable and customizable. Perfect as a replacement to existing Jekyll and Hugo individual blogs.
-
-Check out the documentation below to get started.
-
-Facing issues? Check the [FAQ page](https://github.com/timlrx/tailwind-nextjs-starter-blog/wiki) and do a search on past issues. Feel free to open a new issue if none has been posted previously.
-
-Feature request? Check the past discussions to see if it has been brough up previously. Otherwise, feel free to start a new discussion thread. All ideas are welcomed!
-
-## Examples
-
-- [Demo Blog](https://tailwind-nextjs-starter-blog.vercel.app/) - this repo
-- [My personal blog](https://www.timlrx.com) - modified to auto-generate blog posts with dates
-- [Aloisdg's cookbook](https://tambouille.vercel.app/) - with pictures and recipes!
-- [GautierArcin's demo with next translate](https://tailwind-nextjs-starter-blog-seven.vercel.app/) - includes translation of mdx posts, [source code](https://github.com/GautierArcin/tailwind-nextjs-starter-blog/tree/demo/next-translate)
-- [David Levai's digital garden](https://davidlevai.com/) - customized design and added email subscriptions
-- [Thinh's Corner](https://thinhcorner.com/) - [customized layout](https://github.com/Th1nhNg0/th1nhng0.vercel.app/blob/5e73a420828d82f01e7147512a2c3273c4ec19f8/layouts/PostLayout.js) with sticky side table of contents
-- [Leo's Blog](https://leohuynh.dev) - Tuan Anh Huynh's personal site. Add Snippets Page, Author Profile Card, Image Lightbox, ...
-- [thvu.dev](https://thvu.dev) - Added `mdx-embed`, view count, reading minutes and more.
-
-Using the template? Feel free to create a PR and add your blog to this list.
-
-## Motivation
-
-I wanted to port my existing blog to Nextjs and Tailwind CSS but there was no easy out of the box template to use so I decided to create one. Design is adapted from [Tailwindlabs blog](https://github.com/tailwindlabs/blog.tailwindcss.com).
-
-I wanted it to be nearly as feature-rich as popular blogging templates like [beautiful-jekyll](https://github.com/daattali/beautiful-jekyll) and [Hugo Academic](https://github.com/wowchemy/wowchemy-hugo-modules) but with the best of React's ecosystem and current web development's best practices.
-
-## Features
-
-- Easy styling customization with [Tailwind 2.0](https://blog.tailwindcss.com/tailwindcss-v2) and primary color attribute
-- Near perfect lighthouse score - [Lighthouse report](https://www.webpagetest.org/result/210111_DiC1_08f3670c3430bf4a9b76fc3b927716c5/)
-- Lightweight, 45kB first load JS, uses Preact in production build
-- Mobile-friendly view
-- Light and dark theme
-- Supports [plausible](https://plausible.io/), [simple analytics](https://simpleanalytics.com/) and google analytics
-- [MDX - write JSX in markdown documents!](https://mdxjs.com/)
-- Server-side syntax highlighting with line numbers and line highlighting via [rehype-prism-plus](https://github.com/timlrx/rehype-prism-plus)
-- Math display supported via [KaTeX](https://katex.org/)
-- Citation and biliography support via [rehype-citation](https://github.com/timlrx/rehype-citation)
-- Automatic image optimization via [next/image](https://nextjs.org/docs/basic-features/image-optimization)
-- Flexible data retrieval with [mdx-bundler](https://github.com/kentcdodds/mdx-bundler)
-- Support for tags - each unique tag will be its own page
-- Support for multiple authors
-- Blog templates
-- TOC component
-- Support for nested routing of blog posts
-- Newsletter component with support for mailchimp, buttondown and convertkit
-- Supports [giscus](https://github.com/laymonage/giscus), [utterances](https://github.com/utterance/utterances) or disqus
-- Projects page
-- SEO friendly with RSS feed, sitemaps and more!
-
-## Sample posts
-
-- [A markdown guide](https://tailwind-nextjs-starter-blog.vercel.app/blog/github-markdown-guide)
-- [Learn more about images in Next.js](https://tailwind-nextjs-starter-blog.vercel.app/blog/guide-to-using-images-in-nextjs)
-- [A tour of math typesetting](https://tailwind-nextjs-starter-blog.vercel.app/blog/deriving-ols-estimator)
-- [Simple MDX image grid](https://tailwind-nextjs-starter-blog.vercel.app/blog/pictures-of-canada)
-- [Example of long prose](https://tailwind-nextjs-starter-blog.vercel.app/blog/the-time-machine)
-- [Example of Nested Route Post](https://tailwind-nextjs-starter-blog.vercel.app/blog/nested-route/introducing-multi-part-posts-with-nested-routing)
-
-## Quick Start Guide
-
-1. JS (official support) - `npx degit https://github.com/timlrx/tailwind-nextjs-starter-blog.git` or TS (community support) - `npx degit timlrx/tailwind-nextjs-starter-blog#typescript`
-2. Personalize `siteMetadata.js` (site related information)
-3. Personalize `authors/default.md` (main author)
-4. Modify `projectsData.js`
-5. Modify `headerNavLinks.js` to customize navigation links
-6. Add blog posts
-7. Deploy on Vercel
+The source of [chorkaichan.github.io](https://chorkaichan.github.io), a tech blog in Japanese and English.
+It is a static site built with [Astro](https://astro.build/) and [Tailwind CSS](https://tailwindcss.com/), and published on GitHub Pages.
 
 ## Development
 
-First, run the development server:
-
 ```bash
-yarn dev
+yarn            # install the dependencies
+yarn dev        # start the dev server at http://localhost:4321
+yarn build      # build the static site into out/
+yarn serve      # serve out/ to check the build
+yarn lint       # run ESLint (with --fix)
 ```
 
-Open [http://localhost:4321](http://localhost:4321) with your browser to see the result.
+The CI builds with Node.js 24.
 
-This site is built with [Astro](https://astro.build/). Pages live in `src/pages/[locale]/`, and the page auto-updates as you edit the file.
+## Languages
 
-To build the static site, run `yarn build`. The output goes to `out/`.
+Every page has a Japanese and an English version, at `/ja/...` and `/en/...`.
 
-## Extend / Customize
+- Pages are in `src/pages/[locale]/`.
+- The UI text of both languages is in `data/i18n.js`.
+- A URL without a language (`/`, `/blog/<slug>/`, and the URLs from before the site was bilingual) sends the visitor to their language with a small inline script (`src/layouts/LocaleRedirect.astro`). The language is the one picked earlier with the language switch, or else the browser's.
 
-`data/siteMetadata.js` - contains most of the site related information which should be modified for a user's need.
+## Writing a post
 
-`data/authors/default.md` - default author information (required). Additional authors can be added as files in `data/authors`.
+Put the post in `data/blog/ja/` and its translation in `data/blog/en/`, with the same file name (`202612-early.md`).
+The file name becomes the slug: `/ja/blog/202612-early/` and `/en/blog/202612-early/`.
 
-`data/projectsData.js` - data used to generate styled card in projects page.
-
-`data/headerNavLinks.js` - navigation links.
-
-`public/static/images/logo-header.webp` - header logo, shown at 60×43 (the file is 180×129 for high-DPI screens).
-
-`data/blog` - replace with your own blog posts.
-
-`public/static` - store assets such as images and favicons.
-
-`tailwind.config.js` and `css/tailwind.css` - contain the tailwind stylesheet which can be modified to change the overall look and feel of the site.
-
-`css/prism.css` - controls the styles associated with the code blocks. Feel free to customize it and use your preferred prismjs theme e.g. [prism themes](https://github.com/PrismJS/prism-themes).
-
-`src/components/social-icons` - to add other icons, copy an svg file from [Simple Icons](https://simpleicons.org/) and map it in `src/components/SocialIcon.astro`. Other icons use [heroicons](https://heroicons.com/).
-
-`src/components` - Astro components shared by the pages.
-
-`src/layouts` - main templates used in pages.
-
-`src/pages` - pages to route to. Read the [Astro documentation](https://docs.astro.build/) for more information.
-
-## Post
-
-### Frontmatter
-
-Frontmatter follows [Hugo's standards](https://gohugo.io/content-management/front-matter/).
-
-Currently 7 fields are supported.
-
-```
-title (required)
-date (required)
-tags (required, can be empty array)
-lastmod (optional)
-draft (optional)
-summary (optional)
-images (optional, if none provided defaults to socialBanner in siteMetadata config)
-authors (optional list which should correspond to the file names in `data/authors`. Uses `default` if none is specified)
-layout (optional list which should correspond to the file names in `data/layouts`)
-```
-
-Here's an example of a post's frontmatter:
-
-```
+```yaml
 ---
-title: 'Introducing Tailwind Nexjs Starter Blog'
-date: '2021-01-12'
-lastmod: '2021-01-18'
-tags: ['next-js', 'tailwind', 'guide']
+title: テックブログをはじめます
+date: '2021-11-19'
+tags: ['雑記', '開発状況']
 draft: false
-summary: 'Looking for a performant, out of the box template, with all the best in web technology to support your blogging needs? Checkout the Tailwind Nextjs Starter Blog template.'
-images: ['/static/images/canada/mountains.jpg', '/static/images/canada/toronto.jpg']
-authors: ['default', 'sparrowhawk']
-layout: PostLayout
+summary: 'A line shown in the post list and in social cards.'
 ---
 ```
+
+`title` and `date` are required.
+The other fields are `tags`, `draft`, `summary`, `lastmod`, `images` (social card images), `authors` (file names in `data/authors/<locale>/`, `default` if omitted), `layout` (`PostLayout` or `PostSimple`) and `canonicalUrl`.
+The schema is in `src/content.config.ts`.
+
+### Images
+
+Put the images of a post in `public/static/images/` as `YYYY_MM_DD_NN.png`.
+To show a different image in the English post, put it under the same name in `public/static/images/en/`.
+
+After the build, `src/integrations/pictures.mjs` encodes the post images into AVIF and WebP in up to four widths, and the posts load them through `<picture>`.
+The encoded files are cached in `node_modules/.cache/pictures`.
 
 ### Scheduled posts
 
@@ -177,11 +70,25 @@ The preview is only for checking posts before they go public:
 - Keep Vercel Authentication on for preview deployments (Project Settings → Deployment Protection), so that only signed-in members of the Vercel team can open it.
 - The production site stays on GitHub Pages, and `main` is not deployed to Vercel.
 
-### Compose
+## Where things are
 
-Run `node ./scripts/compose.mjs` to bootstrap a new post.
+| Path                                             | What it holds                                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `src/pages/`                                     | Pages. `[locale]/` holds the pages of each language; the others redirect to them.      |
+| `src/layouts/`                                   | Page layouts: `BaseLayout`, `PostLayout`, `PostSimple`, `ListLayout`, `LocaleRedirect` |
+| `src/components/`                                | Shared components: header, footer, comments, analytics, and so on                      |
+| `src/integrations/`                              | Build steps: post image encoding, the sitemap and the 404 page                         |
+| `src/lib/`, `lib/`                               | Post loading, Markdown plugins, feeds, publish dates, i18n helpers                     |
+| `data/blog/{ja,en}/`                             | Posts                                                                                  |
+| `data/authors/{ja,en}/`                          | Author profiles                                                                        |
+| `data/siteMetadata.js`                           | Site title, URLs, social links, analytics, and comments                                |
+| `data/i18n.js`                                   | UI text in both languages                                                              |
+| `data/headerNavLinks.js`, `data/projectsData.js` | Header links and the projects page                                                     |
+| `css/`                                           | Tailwind and code block styles                                                         |
+| `public/static/`                                 | Images, favicons, and other static files                                               |
 
-Follow the interactive prompt to generate a post with pre-filled front matter.
+Comments use Disqus, and analytics use Google Analytics (GA4) and Plausible.
+Both are set in `data/siteMetadata.js`.
 
 ## Deploy
 
@@ -189,10 +96,7 @@ Follow the interactive prompt to generate a post with pre-filled front matter.
 GitHub Actions (`.github/workflows/main.yml`) builds the site and publishes `out/` to GitHub Pages on every push to `main` and once a day.
 Vercel builds previews of every branch except `main` (see `vercel.json`).
 
-## Support
+## Credits
 
-Using the template? Support this effort by giving a star on Github, sharing your own blog and giving a shoutout on Twitter or be a project [sponsor](https://github.com/sponsors/timlrx).
-
-## Licence
-
-[MIT](https://github.com/timlrx/tailwind-nextjs-starter-blog/blob/master/LICENSE) © [Timothy Lin](https://www.timrlx.com)
+The site started from [Tailwind Nextjs Starter Blog](https://github.com/timlrx/tailwind-nextjs-starter-blog) by Timothy Lin, and was later moved from Next.js to Astro.
+The design and the starter's code are used under the [MIT License](LICENSE).
