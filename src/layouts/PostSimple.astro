@@ -1,16 +1,21 @@
 ---
+import SectionContainer from '../components/SectionContainer.astro'
 import PageTitle from '../components/PageTitle.astro'
+import ScrollTopAndComment from '../components/ScrollTopAndComment.astro'
+import Comments from '../components/Comments.astro'
+import CodeCopy from '../components/CodeCopy.astro'
 import messages from '@/data/i18n'
 import { localePath } from '@/lib/i18n'
 import formatDate from '@/lib/utils/formatDate'
 
-// Same markup as layouts/PostSimple.js, without the comments and scroll buttons (see PostLayout).
-const { locale, frontMatter, prev, next } = Astro.props
+// Same markup as layouts/PostSimple.js, with the same scripts as PostLayout.
+const { locale, slug, frontMatter, prev, next } = Astro.props
 const t = messages[locale]
 const { date, title } = frontMatter
 ---
 
 <SectionContainer>
+<ScrollTopAndComment />
 <article>
   <div>
     <header>
@@ -37,7 +42,7 @@ const { date, title } = frontMatter
       >
         <div class="pt-10 pb-8 prose dark:prose-dark max-w-none"><slot /></div>
       </div>
-      <div id="comment"></div>
+      <Comments locale={locale} slug={slug} />
       <footer>
         <div class="flex flex-col text-sm font-medium sm:flex-row sm:justify-between sm:text-base">
           {
@@ -70,3 +75,4 @@ const { date, title } = frontMatter
   </div>
 </article>
 </SectionContainer>
+<CodeCopy />

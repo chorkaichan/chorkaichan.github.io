@@ -1,0 +1,50 @@
+---
+// The copy button of components/Pre.js for the code blocks that rehypePreWrapper wraps in
+// <div class="relative">: it shows while the pointer is over the block, copies the code, and turns
+// green for two seconds.
+---
+
+<script>
+  const BASE = 'absolute right-2 top-2 w-8 h-8 p-1 rounded-sm border-2 bg-gray-700 dark:bg-gray-800'
+  const IDLE = 'border-gray-300'
+  const COPIED = 'focus:outline-hidden focus:border-green-400 border-green-400'
+  const CLIPBOARD =
+    'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'
+  const CHECK = `${CLIPBOARD}m-6 9l2 2 4-4`
+
+  const icon = (copied: boolean) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none" class="${
+      copied ? 'text-green-400' : 'text-gray-300'
+    }"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${
+      copied ? CHECK : CLIPBOARD
+    }"></path></svg>`
+
+  document.querySelectorAll<HTMLElement>('.prose div.relative').forEach((block) => {
+    if (!block.querySelector(':scope > pre')) return
+    let button: HTMLButtonElement | null = null
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const render = (copied: boolean) => {
+      if (!button) return
+      button.className = `${BASE} ${copied ? COPIED : IDLE}`
+      button.innerHTML = icon(copied)
+    }
+    block.addEventListener('mouseenter', () => {
+      button = document.createElement('button')
+      button.type = 'button'
+      button.setAttribute('aria-label', 'Copy code')
+      button.addEventListener('click', () => {
+        navigator.clipboard.writeText(block.textContent ?? '')
+        render(true)
+        clearTimeout(timer)
+        timer = setTimeout(() => render(false), 2000)
+      })
+      render(false)
+      block.prepend(button)
+    })
+    block.addEventListener('mouseleave', () => {
+      clearTimeout(timer)
+      button?.remove()
+      button = null
+    })
+  })
+</script>

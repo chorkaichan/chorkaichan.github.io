@@ -2,19 +2,22 @@
 import Tag from '../components/Tag.astro'
 import SectionContainer from '../components/SectionContainer.astro'
 import PageTitle from '../components/PageTitle.astro'
+import ScrollTopAndComment from '../components/ScrollTopAndComment.astro'
+import Comments from '../components/Comments.astro'
+import CodeCopy from '../components/CodeCopy.astro'
 import messages from '@/data/i18n'
 import { LOCALE_META, localePath } from '@/lib/i18n'
 
-// Same markup as layouts/PostLayout.js. The comments and the scroll buttons are not here yet:
-// they become islands in a later task. `<div id="comment">` is what Next.js prints for them
-// before its JavaScript runs.
-const { locale, frontMatter, authorDetails, prev, next } = Astro.props
+// Same markup as layouts/PostLayout.js. The scroll buttons, the comments and the copy buttons of
+// the code blocks are small scripts instead of React components.
+const { locale, slug, frontMatter, authorDetails, prev, next } = Astro.props
 const t = messages[locale]
 const { date, title, tags } = frontMatter
 const postDateTemplate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
 ---
 
 <SectionContainer>
+<ScrollTopAndComment />
 <article>
   <div class="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
     <header class="pt-6 xl:pb-6">
@@ -85,7 +88,7 @@ const postDateTemplate = { weekday: 'long', year: 'numeric', month: 'long', day:
         class="divide-y divide-gray-200 dark:divide-gray-700 xl:pb-0 xl:col-span-3 xl:row-span-2"
       >
         <div class="pt-10 pb-8 prose dark:prose-dark max-w-none"><slot /></div>
-        <div id="comment"></div>
+        <Comments locale={locale} slug={slug} />
       </div>
       <footer>
         <div
@@ -145,3 +148,4 @@ const postDateTemplate = { weekday: 'long', year: 'numeric', month: 'long', day:
   </div>
 </article>
 </SectionContainer>
+<CodeCopy />

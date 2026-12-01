@@ -6,10 +6,13 @@ import ThemeScript from '../components/ThemeScript.astro'
 import SEO from '../components/SEO.astro'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
+import Analytics from '../components/Analytics.astro'
 
 // Page shell: the same markup as pages/_document.js, pages/_app.js and LayoutWrapper.
-// It ships no JavaScript files. The two inline scripts set the theme before the first paint and
-// handle the theme switch, the mobile menu and the language links.
+// The two inline scripts set the theme before the first paint and handle the theme switch, the
+// mobile menu and the language links. Post pages add a few small scripts (see PostLayout), and
+// every page gets Astro's prefetch script. Page changes fade with cross-document View
+// Transitions, which need no JavaScript.
 //
 // A page that cannot know its locale at build time (404.html) passes `locales` and one named slot
 // per locale instead of the default slot. Every locale's copy of the page is rendered; the page
@@ -36,6 +39,12 @@ const copies = locales
     <meta name="theme-color" content="#000000" />
     {withSeo && <SEO locale={locale} alternates={alternates} {...seo} />}
     <slot name="head" />
+    <Analytics />
+    <style is:global>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
   </head>
   <body class="antialiased text-black bg-white dark:bg-gray-900 dark:text-white">
     {

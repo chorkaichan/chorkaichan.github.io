@@ -18,6 +18,7 @@ import {
   remarkImageSize,
 } from './src/lib/markdown.mjs'
 import staticFiles from './src/integrations/static-files.mjs'
+import pictures, { rehypePicture } from './src/integrations/pictures.mjs'
 
 const dir = (path) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -25,7 +26,9 @@ export default defineConfig({
   site: 'https://chorkaichan.github.io',
   outDir: './dist',
   trailingSlash: 'always',
-  integrations: [mdx(), staticFiles()],
+  integrations: [mdx(), staticFiles(), pictures()],
+  // Fetches a page when the pointer rests on its link, so the next page opens at once.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // Same plugins and order as lib/mdx.js. GFM is on by default in Astro. Smartypants and Shiki
   // are turned off because the Next.js build does not change quotes and highlights with Prism.
   markdown: {
@@ -42,6 +45,7 @@ export default defineConfig({
         [rehypePrismPlus, { ignoreMissing: true }],
         rehypeExternalLinks,
         rehypePreWrapper,
+        rehypePicture,
       ],
     }),
   },
