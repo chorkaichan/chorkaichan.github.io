@@ -1,4 +1,5 @@
 ---
+import Avatar from '../components/Avatar.astro'
 import Tag from '../components/Tag.astro'
 import SectionContainer from '../components/SectionContainer.astro'
 import PageTitle from '../components/PageTitle.astro'
@@ -50,15 +51,7 @@ const postDateTemplate = { weekday: 'long', year: 'numeric', month: 'long', day:
               authorDetails.map((author) => (
                 <li class="flex items-center space-x-2">
                   {author.avatar && (
-                    <img
-                      alt="avatar"
-                      loading="lazy"
-                      decoding="async"
-                      width="38px"
-                      height="38px"
-                      class="w-10 h-10 rounded-full"
-                      src={author.avatar}
-                    />
+                    <Avatar src={author.avatar} size={40} class="w-10 h-10 rounded-full" />
                   )}
                   <dl class="text-sm font-medium leading-5 whitespace-nowrap">
                     <dt class="sr-only">Name</dt>

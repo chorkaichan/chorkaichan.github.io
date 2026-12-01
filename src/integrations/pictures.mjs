@@ -22,40 +22,54 @@ const PREFIX = '/static/images/'
 const OUT = '/_img/'
 // /_img/<path under /static/images/ without the extension>.<hash>-<width>.<format>
 const OUT_PATTERN = /\/_img\/([\w/-]+)\.([0-9a-f]{8})-(\d+)\.(avif|webp)/g
-// The widest a post image is shown is 1024px (PostSimple on xl screens); 1600 covers it on
-// high-density screens without sending the full-size screenshots.
+// The widest a post image is shown is 1024px (PostSimple on xl screens); 1600 covers 762px
+// (PostLayout on xl screens) on high-density screens without sending the full-size screenshots.
 const WIDTHS = [480, 800, 1200, 1600]
 const FORMATS = {
   avif: (image) => image.avif({ quality: 55, effort: 4 }),
   webp: (image) => image.webp({ quality: 80 }),
 }
-const SIZES = '(min-width: 1280px) 1024px, (min-width: 640px) 720px, calc(100vw - 32px)'
+// The width of the post column, so that the browser picks the smallest file that fills it.
+// PostLayout puts the post in 3 of the 4 grid columns on xl screens: (1024 - 3 * 24) / 4 * 3 + 2 * 24.
+const SIZES = {
+  PostLayout: '(min-width: 1280px) 762px, (min-width: 640px) 720px, calc(100vw - 32px)',
+  PostSimple: '(min-width: 1280px) 1024px, (min-width: 640px) 720px, calc(100vw - 32px)',
+}
 // Bump the version when FORMATS change, so the cache does not return the old encodings.
 const CACHE_DIR = path.join(process.cwd(), 'node_modules/.cache/pictures/v1')
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
 
 const widthsFor = (width) => [...WIDTHS.filter((w) => w < width && w < 1600), Math.min(width, 1600)]
 
+// AVIF and WebP srcsets for an image under /static/images/, in the given widths.
+// The hash changes the file names when an image is replaced, so caches never serve the old one.
+export function pictureSources(src, widths) {
+  const hash = crypto
+    .createHash('sha1')
+    .update(readFileSync(path.join(PUBLIC_DIR, src)))
+    .digest('hex')
+    .slice(0, 8)
+  const base = `${OUT}${src.slice(PREFIX.length).replace(/\.[^.]+$/, '')}.${hash}`
+  return Object.keys(FORMATS).map((format) => ({
+    type: `image/${format}`,
+    srcset: widths.map((w) => `${base}-${w}.${format} ${w}w`).join(', '),
+  }))
+}
+
 export function rehypePicture() {
-  return (tree) =>
+  return (tree, file) => {
+    const sizes = SIZES[file.data.astro?.frontmatter?.layout] ?? SIZES.PostLayout
     visit(tree, 'element', (node, index, parent) => {
       if (node.tagName !== 'img' || !parent || parent.tagName === 'picture') return
       const src = String(node.properties.src ?? '')
       const width = Number(node.properties.width)
       if (!src.startsWith(PREFIX) || !width) return
-      const file = path.join(PUBLIC_DIR, src)
-      // The hash changes the file names when an image is replaced, so caches never serve the old one.
-      const hash = crypto.createHash('sha1').update(readFileSync(file)).digest('hex').slice(0, 8)
-      const base = `${OUT}${src.slice(PREFIX.length).replace(/\.[^.]+$/, '')}.${hash}`
-      const sources = Object.keys(FORMATS).map((format) => {
-        const srcset = widthsFor(width).map((w) => `${base}-${w}.${format} ${w}w`)
-        return {
-          type: 'element',
-          tagName: 'source',
-          properties: { type: `image/${format}`, srcSet: srcset.join(', '), sizes: SIZES },
-          children: [],
-        }
-      })
+      const sources = pictureSources(src, widthsFor(width)).map(({ type, srcset }) => ({
+        type: 'element',
+        tagName: 'source',
+        properties: { type, srcSet: srcset, sizes },
+        children: [],
+      }))
       parent.children[index] = {
         type: 'element',
         tagName: 'picture',
@@ -63,6 +77,7 @@ export function rehypePicture() {
         children: [...sources, node],
       }
     })
+  }
 }
 
 // The PNG (or other source) under public/static/images/ that a /_img/ path was made from.

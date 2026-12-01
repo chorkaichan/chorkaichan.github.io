@@ -28,7 +28,9 @@ export function remarkCodeTitles() {
 // paragraph keeps only the image.
 export function remarkImageSize() {
   const publicDir = path.join(process.cwd(), 'public')
-  return (tree) =>
+  return (tree) => {
+    // The first image is often in the first screen, where lazy loading only delays it.
+    let first = true
     visit(
       tree,
       (node) => node.type === 'paragraph' && node.children.some((n) => n.type === 'image'),
@@ -39,12 +41,14 @@ export function remarkImageSize() {
         const { width, height } = imageSize(fs.readFileSync(file))
         image.data = {
           ...image.data,
-          hProperties: { loading: 'lazy', decoding: 'async', width, height },
+          hProperties: { loading: first ? 'eager' : 'lazy', decoding: 'async', width, height },
         }
+        first = false
         node.data = { ...node.data, hName: 'div' }
         node.children = [image]
       }
     )
+  }
 }
 
 // Links that leave the site open in a new tab.

@@ -33,6 +33,13 @@ jobs:
       - id: configurepages
         uses: actions/configure-pages@v6
       - run: yarn
+      # Reuse the AVIF and WebP files of the post images (src/integrations/pictures.mjs), which take
+      # most of the build time to encode. A new image misses the key and restores the previous cache.
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/pictures
+          key: pictures-${{ hashFiles('public/static/images/**', 'src/integrations/pictures.mjs') }}
+          restore-keys: pictures-
       # astro.config.mjs sets `outDir: './out'`, so `yarn build` writes the static site to out/.
       - run: yarn build
       - uses: actions/upload-pages-artifact@v5

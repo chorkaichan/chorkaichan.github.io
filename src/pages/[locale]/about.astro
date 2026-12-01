@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import Avatar from '../../components/Avatar.astro'
 import SocialIcon from '../../components/SocialIcon.astro'
 import { getAuthorEntry } from '../../lib/posts'
 import messages from '@/data/i18n'
@@ -28,15 +29,7 @@ const { name, avatar, occupation, company, email, twitter, linkedin, github } = 
     </div>
     <div class="items-start space-y-2 xl:grid xl:grid-cols-3 xl:gap-x-8 xl:space-y-0">
       <div class="flex flex-col items-center pt-8 space-x-2">
-        <img
-          loading="eager"
-          decoding="async"
-          src={avatar}
-          alt="avatar"
-          width="192px"
-          height="192px"
-          class="w-48 h-48 rounded-full"
-        />
+        <Avatar src={avatar} size={192} class="w-48 h-48 rounded-full" />
         <h3 class="pt-4 pb-2 text-2xl font-bold leading-8 tracking-tight">{name}</h3>
         <div class="text-gray-500 dark:text-gray-400">{occupation}</div>
         <div class="text-gray-500 dark:text-gray-400">{company}</div>

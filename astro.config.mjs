@@ -54,6 +54,9 @@ export default defineConfig({
       name: 'Inter',
       cssVariable: '--font-inter',
       weights: ['400', '600', '700'],
+      // Only upright Inter, as the site loaded it from Google Fonts before: the italic file would be
+      // preloaded on every page.
+      styles: ['normal'],
       subsets: ['latin'],
       display: 'swap',
     },
