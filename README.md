@@ -10,6 +10,7 @@ yarn            # install the dependencies
 yarn dev        # start the dev server at http://localhost:4321
 yarn build      # build the static site into out/
 yarn serve      # serve out/ to check the build
+yarn compose    # create a new post in data/blog/ja/ and data/blog/en/
 yarn lint       # run ESLint (with --fix)
 ```
 
@@ -27,6 +28,7 @@ Every page has a Japanese and an English version, at `/ja/...` and `/en/...`.
 
 Put the post in `data/blog/ja/` and its translation in `data/blog/en/`, with the same file name (`202612-early.md`).
 The file name becomes the slug: `/ja/blog/202612-early/` and `/en/blog/202612-early/`.
+`yarn compose` asks for the title, file name, languages and the other fields, and writes a post with only the front matter into the folder of each chosen language.
 
 ```yaml
 ---

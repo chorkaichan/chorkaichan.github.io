@@ -1,72 +1,111 @@
+// Creates a new post: data/blog/<locale>/<slug>.<ext> for each chosen locale.
+// Run with `yarn compose`.
 import fs from 'fs'
 import path from 'path'
 import inquirer from 'inquirer'
-import dedent from 'dedent'
 
 const root = process.cwd()
+const LOCALES = ['ja', 'en']
 
-const getAuthors = () => {
-  const authorPath = path.join(root, 'data', 'authors')
-  const authorList = fs.readdirSync(authorPath).map((filename) => path.parse(filename).name)
-  return authorList
-}
+const listNames = (dir, filter = () => true) =>
+  fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir)
+        .filter(filter)
+        .map((file) => path.parse(file).name)
+        .sort()
+    : []
 
-const getLayouts = () => {
-  const layoutPath = path.join(root, 'layouts')
-  const layoutList = fs
-    .readdirSync(layoutPath)
-    .map((filename) => path.parse(filename).name)
-    .filter((file) => file.toLowerCase().includes('post'))
-  return layoutList
-}
+// Author profiles are data/authors/<locale>/<name>.md. List every name found in any locale.
+const getAuthors = () => [
+  ...new Set(LOCALES.flatMap((locale) => listNames(path.join(root, 'data', 'authors', locale)))),
+]
 
-const genFrontMatter = (answers) => {
-  let d = new Date()
-  const date = [
-    d.getFullYear(),
-    ('0' + (d.getMonth() + 1)).slice(-2),
-    ('0' + d.getDate()).slice(-2),
-  ].join('-')
-  const tagArray = answers.tags.split(',')
-  tagArray.forEach((tag, index) => (tagArray[index] = tag.trim()))
-  const tags = "'" + tagArray.join("','") + "'"
-  const authorArray = answers.authors.length > 0 ? "'" + answers.authors.join("','") + "'" : ''
+// Post layouts are the src/layouts/Post*.astro files (PostLayout, PostSimple).
+const getLayouts = () =>
+  listNames(path.join(root, 'src', 'layouts'), (file) => /^Post.*\.astro$/.test(file))
 
-  let frontMatter = dedent`---
-  title: ${answers.title ? answers.title : 'Untitled'}
-  date: '${date}'
-  tags: [${answers.tags ? tags : ''}]
-  draft: ${answers.draft === 'yes' ? true : false}
-  summary: ${answers.summary ? answers.summary : ' '}
-  images: []
-  layout: ${answers.layout}
-  `
+// Today in Japan, as the site reads a date without a time as midnight JST.
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })
 
+// A YAML string in single quotes ('' escapes a quote).
+const quote = (value) => `'${String(value).replace(/'/g, "''")}'`
+
+const toSlug = (text) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9 -]/g, '')
+    .trim()
+    .replace(/[ -]+/g, '-')
+
+export const genFrontMatter = (answers, date = today()) => {
+  const tags = answers.tags
+    .split(',')
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+  const lines = [
+    '---',
+    `title: ${quote(answers.title || 'Untitled')}`,
+    `date: '${date}'`,
+    `tags: [${tags.map(quote).join(', ')}]`,
+    `draft: ${answers.draft === 'yes'}`,
+    `summary: ${quote(answers.summary)}`,
+  ]
   if (answers.authors.length > 0) {
-    frontMatter = frontMatter + '\n' + `authors: [${authorArray}]`
+    lines.push(`authors: [${answers.authors.map(quote).join(', ')}]`)
   }
-
-  frontMatter = frontMatter + '\n---'
-
-  return frontMatter
+  if (answers.layout && answers.layout !== 'PostLayout') {
+    lines.push(`layout: ${answers.layout}`)
+  }
+  lines.push('---', '')
+  return lines.join('\n')
 }
 
-inquirer
-  .prompt([
+export const postPaths = (slug, locales, extension) =>
+  locales.map((locale) => path.join('data', 'blog', locale, `${slug}.${extension}`))
+
+// Writes every file, or none if one of them already exists.
+export const writePosts = (filePaths, content) => {
+  const existing = filePaths.filter((filePath) => fs.existsSync(path.join(root, filePath)))
+  if (existing.length > 0) {
+    throw new Error(`Already exists: ${existing.join(', ')}`)
+  }
+  for (const filePath of filePaths) {
+    fs.writeFileSync(path.join(root, filePath), content, { flag: 'wx' })
+  }
+}
+
+const main = async () => {
+  const answers = await inquirer.prompt([
     {
       name: 'title',
       message: 'Enter post title:',
       type: 'input',
     },
     {
+      name: 'slug',
+      message: 'Enter the file name, which becomes the URL (e.g. 202612-early):',
+      type: 'input',
+      default: (answers) => toSlug(answers.title) || undefined,
+      validate: (slug) =>
+        /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || 'Use lowercase letters, digits and hyphens.',
+    },
+    {
+      name: 'locales',
+      message: 'Choose languages:',
+      type: 'checkbox',
+      choices: LOCALES.map((locale) => ({ value: locale, checked: true })),
+      validate: (locales) => locales.length > 0 || 'Choose at least one language.',
+    },
+    {
       name: 'extension',
       message: 'Choose post extension:',
       type: 'select',
-      choices: ['mdx', 'md'],
+      choices: ['md', 'mdx'],
     },
     {
       name: 'authors',
-      message: 'Choose authors:',
+      message: 'Choose authors (none means default):',
       type: 'checkbox',
       choices: getAuthors(),
     },
@@ -93,29 +132,18 @@ inquirer
       choices: getLayouts(),
     },
   ])
-  .then((answers) => {
-    // Remove special characters and replace space with -
-    const fileName = answers.title
-      .toLowerCase()
-      .replace(/[^a-zA-Z0-9 ]/g, '')
-      .replace(/ /g, '-')
-      .replace(/-+/g, '-')
-    const frontMatter = genFrontMatter(answers)
-    const filePath = `data/blog/${fileName ? fileName : 'untitled'}.${
-      answers.extension ? answers.extension : 'md'
-    }`
-    fs.writeFile(filePath, frontMatter, { flag: 'wx' }, (err) => {
-      if (err) {
-        throw err
-      } else {
-        console.log(`Blog post generated successfully at ${filePath}`)
-      }
-    })
+
+  const filePaths = postPaths(answers.slug, answers.locales, answers.extension)
+  writePosts(filePaths, genFrontMatter(answers))
+  for (const filePath of filePaths) {
+    console.log(`Blog post generated successfully at ${filePath}`)
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((error) => {
+    if (error.name === 'ExitPromptError') return
+    console.error(error.message)
+    process.exitCode = 1
   })
-  .catch((error) => {
-    if (error.isTtyError) {
-      console.log("Prompt couldn't be rendered in the current environment")
-    } else {
-      console.log('Something went wrong, sorry!')
-    }
-  })
+}
