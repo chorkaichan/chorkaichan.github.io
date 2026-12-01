@@ -17,6 +17,10 @@ public/sitemap.xml
 /build
 /out/
 *.xml
+
+# astro (built alongside Next.js during the move)
+/dist/
+/.astro/
 # rss feed
 /public/feed.xml 
 

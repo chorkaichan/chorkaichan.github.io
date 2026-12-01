@@ -1,0 +1,58 @@
+---
+import headerNavLinks from '@/data/headerNavLinks'
+import messages from '@/data/i18n'
+import { localePath } from '@/lib/i18n'
+
+// Opened and closed by the script in BaseLayout.
+const { locale } = Astro.props
+const t = messages[locale]
+const MENU =
+  'M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z'
+const CLOSE =
+  'M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z'
+---
+
+<div class="sm:hidden">
+  <button
+    type="button"
+    class="w-8 h-8 ml-1 mr-1 rounded-sm"
+    aria-label="Toggle Menu"
+    aria-expanded="false"
+    data-nav-toggle
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      class="text-gray-900 dark:text-gray-100"
+    >
+      <path fill-rule="evenodd" d={MENU} data-menu={MENU} data-close={CLOSE} clip-rule="evenodd"
+      ></path>
+    </svg>
+  </button>
+  <div
+    class="fixed w-full h-full top-24 right-0 bg-gray-200 dark:bg-gray-800 opacity-95 z-10 ease-in-out duration-300 translate-x-full"
+    data-nav-panel
+  >
+    <button
+      type="button"
+      aria-label="toggle modal"
+      class="fixed w-full h-full cursor-auto focus:outline-hidden"
+      data-nav-toggle></button>
+    <nav class="fixed h-full mt-8">
+      {
+        headerNavLinks.map((link) => (
+          <div class="px-12 py-4">
+            <a
+              href={localePath(locale, link.href)}
+              class="text-2xl font-bold tracking-widest text-gray-900 dark:text-gray-100"
+              data-nav-toggle
+            >
+              {t.nav[link.key]}
+            </a>
+          </div>
+        ))
+      }
+    </nav>
+  </div>
+</div>
