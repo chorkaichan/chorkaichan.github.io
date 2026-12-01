@@ -1,0 +1,56 @@
+---
+// Keeps /blog/<slug> URLs from before the site was bilingual working.
+import LocaleRedirect from '../../layouts/LocaleRedirect.astro'
+import BlogHead from '../../components/BlogHead.astro'
+import { siteMetadata } from '../../lib/site'
+import { getAuthor, getPosts, postAlternates } from '../../lib/posts'
+import { LOCALES, localePath, shareLocale } from '@/lib/i18n'
+
+export async function getStaticPaths() {
+  const posts = {}
+  for (const locale of LOCALES) {
+    for (const post of await getPosts(locale)) (posts[post.slug] ||= {})[locale] = post
+  }
+  return Object.entries(posts).map(([slug, byLocale]) => {
+    const available = LOCALES.filter((locale) => byLocale[locale])
+    // SNS cards show the English post when there is one.
+    const locale = shareLocale(available)
+    return { params: { slug }, props: { available, locale, post: byLocale[locale] } }
+  })
+}
+
+const { slug } = Astro.params
+const { available, locale, post } = Astro.props
+const frontMatter = post.data
+const authorDetails = await Promise.all(
+  (frontMatter.authors || ['default']).map((name) => getAuthor(locale, name))
+)
+const url = `${siteMetadata.siteUrl}${localePath(locale, `/blog/${slug}`)}`
+const images = frontMatter.images?.length ? frontMatter.images : [siteMetadata.socialBanner]
+const featuredImages = images.map((img) => ({
+  '@type': 'ImageObject',
+  url: `${siteMetadata.siteUrl}${img}`,
+}))
+---
+
+<LocaleRedirect
+  path={`/blog/${slug}`}
+  available={available}
+  alternates={await postAlternates(slug)}
+  title={frontMatter.title}
+  description={frontMatter.summary}
+  ogType="article"
+  ogImage={featuredImages}
+  twImage={featuredImages[0].url}
+>
+  <BlogHead
+    slot="head"
+    url={url}
+    title={frontMatter.title}
+    summary={frontMatter.summary}
+    date={frontMatter.date}
+    lastmod={frontMatter.lastmod}
+    authorDetails={authorDetails}
+    featuredImages={featuredImages}
+  />
+</LocaleRedirect>

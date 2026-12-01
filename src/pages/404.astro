@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { detectLocaleScript } from '../lib/detect-locale'
+import messages from '@/data/i18n'
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META, localePath } from '@/lib/i18n'
+
+// The same 404.html is served for every missing URL, so the language is picked in the browser, as
+// pages/404.js does: the locale in the URL, then the visitor's language. The page holds a copy for
+// each locale; the head script hides the others before the first paint and the body script removes
+// them, so the menu script sees one copy. Without JavaScript the Japanese copy shows.
+const alternates = Object.fromEntries(LOCALES.map((l) => [l, { href: localePath(l) }]))
+const pickScript = `;(function () {
+var match = location.pathname.match(/^\\/(ja|en)(?=\\/|$)/)
+${detectLocaleScript}
+if (match) locale = match[1]
+var root = document.documentElement
+root.lang = ${JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, LOCALE_META[l].htmlLang])))}[locale]
+root.dataset.locale = locale
+})()`
+const hideCss = [
+  `[data-locale-copy]:not([data-locale-copy="${DEFAULT_LOCALE}"]){display:none}`,
+  ...LOCALES.map(
+    (l) =>
+      `html[data-locale="${l}"] [data-locale-copy]{display:none}` +
+      `html[data-locale="${l}"] [data-locale-copy="${l}"]{display:block}`
+  ),
+].join('')
+const removeScript = `document.querySelectorAll('[data-locale-copy]').forEach(function (copy) {
+  if (copy.dataset.localeCopy !== (document.documentElement.dataset.locale || ${JSON.stringify(DEFAULT_LOCALE)})) copy.remove()
+})`
+---
+
+<BaseLayout
+  locale={DEFAULT_LOCALE}
+  locales={LOCALES}
+  alternates={alternates}
+  seo={false}
+>
+  <Fragment slot="head">
+    <script is:inline set:html={pickScript} />
+    <style is:inline set:html={hideCss}></style>
+  </Fragment>
+  {
+    LOCALES.map((l) => (
+      <div
+        slot={l}
+        class="flex flex-col items-start justify-start md:justify-center md:items-center md:flex-row md:space-x-6 md:mt-24"
+      >
+        <div class="pt-6 pb-8 space-x-2 md:space-y-5">
+          <h1 class="text-6xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 md:text-8xl md:leading-14 md:border-r-2 md:px-6">
+            404
+          </h1>
+        </div>
+        <div class="max-w-md">
+          <p class="mb-4 text-xl font-bold leading-normal md:text-2xl">{messages[l].notFoundTitle}</p>
+          <p class="mb-8">{messages[l].notFoundBody}</p>
+          <a
+            class="inline px-4 py-2 text-sm font-medium leading-5 text-white transition-colors duration-150 bg-blue-600 border border-transparent rounded-lg shadow-sm focus:outline-hidden focus:shadow-outline-blue hover:bg-blue-700 dark:hover:bg-blue-500"
+            href={localePath(l)}
+          >
+            {messages[l].backToHome}
+          </a>
+        </div>
+      </div>
+    ))
+  }
+  <script slot="after-body" is:inline set:html={removeScript} />
+</BaseLayout>

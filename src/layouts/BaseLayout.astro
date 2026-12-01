@@ -10,7 +10,15 @@ import Footer from '../components/Footer.astro'
 // Page shell: the same markup as pages/_document.js, pages/_app.js and LayoutWrapper.
 // It ships no JavaScript files. The two inline scripts set the theme before the first paint and
 // handle the theme switch, the mobile menu and the language links.
-const { locale, alternates, ...seo } = Astro.props
+//
+// A page that cannot know its locale at build time (404.html) passes `locales` and one named slot
+// per locale instead of the default slot. Every locale's copy of the page is rendered; the page
+// shows `locale` until its own inline script picks another and removes the rest (see 404.astro).
+// `seo={false}` leaves out the SEO tags, as on the Next.js 404 page.
+const { locale, alternates, locales, seo: withSeo = true, ...seo } = Astro.props
+const copies = locales
+  ? await Promise.all(locales.map(async (l) => ({ l, html: await Astro.slots.render(l) })))
+  : null
 ---
 
 <html lang={LOCALE_META[locale].htmlLang}>
@@ -26,17 +34,32 @@ const { locale, alternates, ...seo } = Astro.props
     <link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#5bbad5" />
     <meta name="msapplication-TileColor" content="#000000" />
     <meta name="theme-color" content="#000000" />
-    <SEO locale={locale} alternates={alternates} {...seo} />
+    {withSeo && <SEO locale={locale} alternates={alternates} {...seo} />}
     <slot name="head" />
   </head>
   <body class="antialiased text-black bg-white dark:bg-gray-900 dark:text-white">
-    <div class="max-w-3xl px-4 mx-auto sm:px-6 xl:max-w-5xl xl:px-0">
-      <div class="flex flex-col justify-between h-screen">
-        <Header locale={locale} alternates={alternates} />
-        <main class="mb-auto"><slot /></main>
-        <Footer locale={locale} />
-      </div>
-    </div>
+    {
+      copies ? (
+        copies.map(({ l, html }) => (
+          <div class="max-w-3xl px-4 mx-auto sm:px-6 xl:max-w-5xl xl:px-0" data-locale-copy={l}>
+            <div class="flex flex-col justify-between h-screen">
+              <Header locale={l} alternates={alternates} />
+              <main class="mb-auto" set:html={html} />
+              <Footer locale={l} />
+            </div>
+          </div>
+        ))
+      ) : (
+        <div class="max-w-3xl px-4 mx-auto sm:px-6 xl:max-w-5xl xl:px-0">
+          <div class="flex flex-col justify-between h-screen">
+            <Header locale={locale} alternates={alternates} />
+            <main class="mb-auto"><slot /></main>
+            <Footer locale={locale} />
+          </div>
+        </div>
+      )
+    }
+    <slot name="after-body" />
     <script is:inline>
       ;(function () {
         var root = document.documentElement

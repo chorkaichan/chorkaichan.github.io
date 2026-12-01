@@ -1,0 +1,12 @@
+---
+import LocaleRedirect from '../layouts/LocaleRedirect.astro'
+import { siteMetadata } from '../lib/site'
+import messages from '@/data/i18n'
+import { SHARE_LOCALE } from '@/lib/i18n'
+---
+
+<LocaleRedirect
+  path="/"
+  title={siteMetadata.title}
+  description={messages[SHARE_LOCALE].siteDescription}
+/>

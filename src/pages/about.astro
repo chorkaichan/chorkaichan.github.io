@@ -1,0 +1,12 @@
+---
+// Keeps the URL from before the site was bilingual working.
+import LocaleRedirect from '../layouts/LocaleRedirect.astro'
+import { getAuthor } from '../lib/posts'
+import messages from '@/data/i18n'
+import { SHARE_LOCALE } from '@/lib/i18n'
+
+const t = messages[SHARE_LOCALE]
+const { name } = await getAuthor(SHARE_LOCALE, 'default')
+---
+
+<LocaleRedirect path="/about" title={`${t.about} - ${name}`} description={t.aboutDescription(name)} />

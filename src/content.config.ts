@@ -36,7 +36,13 @@ const authors = defineCollection({
   schema: z.object({
     name: z.string(),
     avatar: z.string().optional(),
+    occupation: z.string().optional(),
+    company: z.string().optional(),
+    email: z.string().optional(),
     twitter: z.string().optional(),
+    linkedin: z.string().optional(),
+    github: z.string().optional(),
+    layout: z.string().optional(),
   }),
 })
 

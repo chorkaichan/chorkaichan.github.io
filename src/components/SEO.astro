@@ -12,6 +12,8 @@ const {
   ogType = 'website',
   ogImage = siteMetadata.siteUrl + siteMetadata.socialBanner,
   twImage = siteMetadata.siteUrl + siteMetadata.socialBanner,
+  // Pages that only redirect to a locale pass 'noindex', as LocaleRedirect does.
+  robots = 'follow, index',
 } = Astro.props
 const path = Astro.url.pathname
 const hrefs = Object.fromEntries(
@@ -37,7 +39,7 @@ const ogImages = Array.isArray(ogImage) ? ogImage.map(({ url }) => url) : [ogIma
   href={`${siteMetadata.siteUrl}${localePath(locale)}feed.xml`}
 />
 <title>{title}</title>
-<meta name="robots" content="follow, index" />
+<meta name="robots" content={robots} />
 <meta name="description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:type" content={ogType} />

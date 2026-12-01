@@ -38,12 +38,14 @@ export const postsWithTag = (posts, tag) =>
   posts.filter((post) => post.data.tags.some((t) => kebabCase(t) === tag))
 
 // Falls back to the Japanese profile when an author has no translation yet, as lib/content.js does.
-export async function getAuthor(locale, name) {
-  const entry =
-    (await getEntry('authors', `${locale}/${name}`)) ??
-    (await getEntry('authors', `${DEFAULT_LOCALE}/${name}`))
-  return entry.data
-}
+export const getAuthorEntry = async (locale, name) =>
+  (await getEntry('authors', `${locale}/${name}`)) ??
+  (await getEntry('authors', `${DEFAULT_LOCALE}/${name}`))
+
+export const getAuthor = async (locale, name) => (await getAuthorEntry(locale, name)).data
+
+// Published posts in the shape lib/generate-rss.js reads: the front matter plus `slug`.
+export const feedPosts = (posts) => posts.map((post) => ({ ...post.data, slug: post.slug }))
 
 // Paths of the same post in every locale. A locale without a translation points to its blog index.
 export async function postAlternates(slug) {

@@ -1,0 +1,40 @@
+---
+// Keeps /tags/<tag> URLs from before the site was bilingual working.
+import LocaleRedirect from '../../layouts/LocaleRedirect.astro'
+import { siteMetadata } from '../../lib/site'
+import { getTags, tagAlternates } from '../../lib/posts'
+import { LOCALES, localePath, shareLocale } from '@/lib/i18n'
+
+export async function getStaticPaths() {
+  const available = {}
+  for (const locale of LOCALES) {
+    for (const tag of Object.keys(await getTags(locale))) {
+      ;(available[tag] ||= []).push(locale)
+    }
+  }
+  return Object.entries(available).map(([tag, locales]) => ({
+    params: { tag },
+    props: { available: locales },
+  }))
+}
+
+const { tag } = Astro.params
+const { available } = Astro.props
+const description = `${tag} tags - ${siteMetadata.author}`
+---
+
+<LocaleRedirect
+  path={`/tags/${tag}`}
+  available={available}
+  alternates={await tagAlternates(tag)}
+  title={`${tag} - ${siteMetadata.author}`}
+  description={description}
+>
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title={`${description} - RSS feed`}
+    href={`${siteMetadata.siteUrl}${encodeURI(localePath(shareLocale(available), `/tags/${tag}`))}feed.xml`}
+  />
+</LocaleRedirect>
