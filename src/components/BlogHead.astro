@@ -1,8 +1,18 @@
 ---
+import crypto from 'node:crypto'
+import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { siteMetadata } from '../lib/site'
 
 // The article tags that post pages add on top of the common SEO tags.
 // They go into the <head> slot of BaseLayout.
+// The KaTeX stylesheet comes from the CDN at the installed katex version, so the CSS matches the
+// HTML that rehype-katex wrote. The integrity hash comes from the same installed file.
+const require = createRequire(import.meta.url)
+const katexVersion = require('katex/package.json').version
+const katexCss = readFileSync(require.resolve('katex/dist/katex.min.css'))
+const katexIntegrity = `sha384-${crypto.createHash('sha384').update(katexCss).digest('base64')}`
+
 const { url, title, summary, date, lastmod, authorDetails, featuredImages, hasMath } = Astro.props
 const publishedAt = new Date(date).toISOString()
 const modifiedAt = new Date(lastmod || date).toISOString()
@@ -33,8 +43,8 @@ const structuredData = {
   hasMath && (
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.css"
-      integrity="sha384-Um5gpz1odJg5Z4HAmzPtgZKdTBHZdw8S29IecapCSB31ligYPhHQZMIlWLYQGVoc"
+      href={`https://cdn.jsdelivr.net/npm/katex@${katexVersion}/dist/katex.min.css`}
+      integrity={katexIntegrity}
       crossorigin="anonymous"
     />
   )

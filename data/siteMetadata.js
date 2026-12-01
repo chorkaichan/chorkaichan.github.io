@@ -20,7 +20,7 @@ const siteMetadata = {
     // supports plausible, simpleAnalytics or googleAnalytics
     plausibleDataDomain: 'chorkaichan.github.io', // e.g. tailwind-nextjs-starter-blog.vercel.app
     simpleAnalytics: false, // true or false
-    googleAnalyticsId: 'UA-216498361-1', // e.g. UA-000000-2 or G-XXXXXXX
+    googleAnalyticsId: '', // a GA4 measurement ID, e.g. G-XXXXXXX (Universal Analytics IDs no longer collect data)
   },
   newsletter: {
     // supports mailchimp, buttondown, convertkit
