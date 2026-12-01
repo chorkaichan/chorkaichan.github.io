@@ -36,6 +36,7 @@ const featuredImages = images.map((img) => ({
 <LocaleRedirect
   path={`/blog/${slug}`}
   available={available}
+  skeleton="post"
   alternates={await postAlternates(slug)}
   title={frontMatter.title}
   description={frontMatter.summary}
