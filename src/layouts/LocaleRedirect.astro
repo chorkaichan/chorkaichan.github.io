@@ -1,5 +1,6 @@
 ---
 import '../../css/tailwind.css'
+import { Font } from 'astro:assets'
 import { DEFAULT_LOCALE, LOCALES, LOCALE_META, localePath, shareLocale } from '@/lib/i18n'
 import { detectLocaleScript } from '../lib/detect-locale'
 import ThemeScript from '../components/ThemeScript.astro'
@@ -36,6 +37,9 @@ location.replace(targets[locale] + location.search + location.hash)
     <script is:inline set:html={redirectScript} />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <ThemeScript />
+    <!-- The skeleton header shows the site title in Inter, as the page does, so it does not change
+         width when the page replaces it. The preload also puts the font in the cache for that page. -->
+    <Font cssVariable="--font-inter" preload />
     <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png" />
