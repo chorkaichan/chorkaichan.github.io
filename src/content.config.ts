@@ -26,4 +26,18 @@ const blog = defineCollection({
   }),
 })
 
-export const collections = { blog }
+// Author profiles: data/authors/<locale>/<name>.md. The entry id is `<locale>/<name>`.
+const authors = defineCollection({
+  loader: glob({
+    pattern: '{ja,en}/**/*.{md,mdx}',
+    base: './data/authors',
+    generateId: ({ entry }) => entry.replace(/\.mdx?$/, ''),
+  }),
+  schema: z.object({
+    name: z.string(),
+    avatar: z.string().optional(),
+    twitter: z.string().optional(),
+  }),
+})
+
+export const collections = { blog, authors }

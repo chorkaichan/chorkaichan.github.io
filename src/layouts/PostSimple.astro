@@ -1,0 +1,72 @@
+---
+import PageTitle from '../components/PageTitle.astro'
+import messages from '@/data/i18n'
+import { localePath } from '@/lib/i18n'
+import formatDate from '@/lib/utils/formatDate'
+
+// Same markup as layouts/PostSimple.js, without the comments and scroll buttons (see PostLayout).
+const { locale, frontMatter, prev, next } = Astro.props
+const t = messages[locale]
+const { date, title } = frontMatter
+---
+
+<SectionContainer>
+<article>
+  <div>
+    <header>
+      <div class="pb-10 space-y-1 text-center border-b border-gray-200 dark:border-gray-700">
+        <dl>
+          <div>
+            <dt class="sr-only">{t.publishedOn}</dt>
+            <dd class="text-base font-medium leading-6 text-gray-500 dark:text-gray-400">
+              <time datetime={new Date(date).toISOString()}>{formatDate(date, locale)}</time>
+            </dd>
+          </div>
+        </dl>
+        <div>
+          <PageTitle>{title}</PageTitle>
+        </div>
+      </div>
+    </header>
+    <div
+      class="pb-8 divide-y divide-gray-200 xl:divide-y-0 dark:divide-gray-700"
+      style="grid-template-rows:auto 1fr"
+    >
+      <div
+        class="divide-y divide-gray-200 dark:divide-gray-700 xl:pb-0 xl:col-span-3 xl:row-span-2"
+      >
+        <div class="pt-10 pb-8 prose dark:prose-dark max-w-none"><slot /></div>
+      </div>
+      <div id="comment"></div>
+      <footer>
+        <div class="flex flex-col text-sm font-medium sm:flex-row sm:justify-between sm:text-base">
+          {
+            prev && (
+              <div class="pt-4 xl:pt-8">
+                <a
+                  href={localePath(locale, `/blog/${prev.slug}`)}
+                  class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+                >
+                  &larr; {prev.data.title}
+                </a>
+              </div>
+            )
+          }
+          {
+            next && (
+              <div class="pt-4 xl:pt-8">
+                <a
+                  href={localePath(locale, `/blog/${next.slug}`)}
+                  class="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
+                >
+                  {next.data.title} &rarr;
+                </a>
+              </div>
+            )
+          }
+        </div>
+      </footer>
+    </div>
+  </div>
+</article>
+</SectionContainer>

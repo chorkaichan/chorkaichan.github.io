@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import Tag from '../../../components/Tag.astro'
+import { siteMetadata } from '../../../lib/site'
+import { getTags } from '../../../lib/posts'
+import messages from '@/data/i18n'
+import { LOCALES, localePath } from '@/lib/i18n'
+import kebabCase from '@/lib/utils/kebabCase'
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }))
+}
+
+const { locale } = Astro.params
+const t = messages[locale]
+const tags = await getTags(locale)
+const sortedTags = Object.keys(tags).sort((a, b) => tags[b] - tags[a])
+---
+
+<BaseLayout locale={locale} title={`Tags - ${siteMetadata.author}`} description={t.tagsDescription}>
+  <div
+    class="flex flex-col items-start justify-start divide-y divide-gray-200 dark:divide-gray-700 md:justify-center md:items-center md:divide-y-0 md:flex-row md:space-x-6 md:mt-24"
+  >
+    <div class="pt-6 pb-8 space-x-2 md:space-y-5">
+      <h1
+        class="text-3xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14 md:border-r-2 md:px-6"
+      >
+        {t.tags}
+      </h1>
+    </div>
+    <div class="flex flex-wrap max-w-lg">
+      {sortedTags.length === 0 && t.noTags}
+      {
+        sortedTags.map((tag) => (
+          <div class="mt-2 mb-2 mr-5">
+            <Tag locale={locale} text={tag} />
+            <a
+              href={encodeURI(localePath(locale, `/tags/${kebabCase(tag)}`))}
+              class="-ml-2 text-sm font-semibold text-gray-600 uppercase dark:text-gray-300"
+            >
+              {` (${tags[tag]})`}
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

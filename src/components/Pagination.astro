@@ -1,0 +1,41 @@
+---
+import messages from '@/data/i18n'
+import { localePath } from '@/lib/i18n'
+
+// Same markup as components/Pagination.js.
+const { locale, currentPage, totalPages } = Astro.props
+const t = messages[locale]
+const prevPage = currentPage - 1 > 0
+const nextPage = currentPage + 1 <= totalPages
+---
+
+<div class="pt-6 pb-8 space-y-2 md:space-y-5" data-pagination>
+  <nav class="flex justify-between">
+    {
+      prevPage ? (
+        <a
+          href={localePath(locale, currentPage - 1 === 1 ? '/blog' : `/blog/page/${currentPage - 1}`)}
+          rel="prev"
+        >
+          {t.prevPage}
+        </a>
+      ) : (
+        <button rel="previous" class="cursor-auto disabled:opacity-50" disabled>
+          {t.prevPage}
+        </button>
+      )
+    }
+    <span>{t.pageOf(currentPage, totalPages)}</span>
+    {
+      nextPage ? (
+        <a href={localePath(locale, `/blog/page/${currentPage + 1}`)} rel="next">
+          {t.nextPage}
+        </a>
+      ) : (
+        <button rel="next" class="cursor-auto disabled:opacity-50" disabled>
+          {t.nextPage}
+        </button>
+      )
+    }
+  </nav>
+</div>

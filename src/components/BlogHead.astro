@@ -1,0 +1,41 @@
+---
+import { siteMetadata } from '../lib/site'
+
+// The article tags that BlogSEO in components/SEO.js adds on top of the common SEO tags.
+// They go into the <head> slot of BaseLayout.
+const { url, title, summary, date, lastmod, authorDetails, featuredImages, hasMath } = Astro.props
+const publishedAt = new Date(date).toISOString()
+const modifiedAt = new Date(lastmod || date).toISOString()
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  headline: title,
+  image: featuredImages,
+  datePublished: publishedAt,
+  dateModified: modifiedAt,
+  author: authorDetails
+    ? authorDetails.map((author) => ({ '@type': 'Person', name: author.name }))
+    : { '@type': 'Person', name: siteMetadata.author },
+  publisher: {
+    '@type': 'Organization',
+    name: siteMetadata.author,
+    logo: { '@type': 'ImageObject', url: `${siteMetadata.siteUrl}${siteMetadata.siteLogo}` },
+  },
+  description: summary,
+}
+---
+
+{date && <meta property="article:published_time" content={publishedAt} />}
+{lastmod && <meta property="article:modified_time" content={modifiedAt} />}
+<script type="application/ld+json" set:html={JSON.stringify(structuredData, null, 2)} />
+{
+  hasMath && (
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.13.11/dist/katex.min.css"
+      integrity="sha384-Um5gpz1odJg5Z4HAmzPtgZKdTBHZdw8S29IecapCSB31ligYPhHQZMIlWLYQGVoc"
+      crossorigin="anonymous"
+    />
+  )
+}

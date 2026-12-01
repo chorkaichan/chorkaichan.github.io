@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content'
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import PostLayout from '../../../layouts/PostLayout.astro'
+import PostSimple from '../../../layouts/PostSimple.astro'
+import BlogHead from '../../../components/BlogHead.astro'
+import { siteMetadata } from '../../../lib/site'
+import { getAuthor, getPosts, postAlternates } from '../../../lib/posts'
+import { LOCALES, localePath } from '@/lib/i18n'
+
+const LAYOUTS = { PostLayout, PostSimple }
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const locale of LOCALES) {
+    const posts = await getPosts(locale)
+    posts.forEach((post, index) => {
+      paths.push({
+        params: { locale, slug: post.slug },
+        // Older post first, as in pages/[locale]/blog/[...slug].js.
+        props: { post, prev: posts[index + 1] || null, next: posts[index - 1] || null },
+      })
+    })
+  }
+  return paths
+}
+
+const { locale } = Astro.params
+const { post, prev, next } = Astro.props
+const { Content, remarkPluginFrontmatter } = await render(post)
+const frontMatter = post.data
+const authorDetails = await Promise.all(
+  (frontMatter.authors || ['default']).map((name) => getAuthor(locale, name))
+)
+const alternates = await postAlternates(post.slug)
+const url = `${siteMetadata.siteUrl}${localePath(locale, `/blog/${post.slug}`)}`
+const images = frontMatter.images?.length ? frontMatter.images : [siteMetadata.socialBanner]
+const featuredImages = images.map((img) => ({
+  '@type': 'ImageObject',
+  url: `${siteMetadata.siteUrl}${img}`,
+}))
+const Layout = LAYOUTS[frontMatter.layout] || PostLayout
+---
+
+<BaseLayout
+  locale={locale}
+  alternates={alternates}
+  title={frontMatter.title}
+  description={frontMatter.summary}
+  ogType="article"
+  ogImage={featuredImages}
+  twImage={featuredImages[0].url}
+>
+  <BlogHead
+    slot="head"
+    url={url}
+    title={frontMatter.title}
+    summary={frontMatter.summary}
+    date={frontMatter.date}
+    lastmod={frontMatter.lastmod}
+    authorDetails={authorDetails}
+    featuredImages={featuredImages}
+    hasMath={remarkPluginFrontmatter.hasMath}
+  />
+  <Layout
+    locale={locale}
+    frontMatter={frontMatter}
+    authorDetails={authorDetails}
+    prev={prev}
+    next={next}
+  >
+    <Content />
+  </Layout>
+</BaseLayout>

@@ -3,6 +3,20 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig, fontProviders, svgoOptimizer } from 'astro/config'
 import mdx from '@astrojs/mdx'
+import { unified } from '@astrojs/markdown-remark'
+import remarkMath from 'remark-math'
+import rehypeSlug from 'rehype-slug'
+import rehypeAutolinkHeadings from 'rehype-autolink-headings'
+import rehypeKatex from 'rehype-katex'
+import rehypeCitation from 'rehype-citation'
+import rehypePrismPlus from 'rehype-prism-plus'
+import {
+  rehypeExternalLinks,
+  rehypeMathFlag,
+  rehypePreWrapper,
+  remarkCodeTitles,
+  remarkImageSize,
+} from './src/lib/markdown.mjs'
 
 const dir = (path) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -11,6 +25,25 @@ export default defineConfig({
   outDir: './dist',
   trailingSlash: 'always',
   integrations: [mdx()],
+  // Same plugins and order as lib/mdx.js. GFM is on by default in Astro. Smartypants and Shiki
+  // are turned off because the Next.js build does not change quotes and highlights with Prism.
+  markdown: {
+    syntaxHighlight: false,
+    processor: unified({
+      smartypants: false,
+      remarkPlugins: [remarkCodeTitles, remarkMath, remarkImageSize],
+      rehypePlugins: [
+        rehypeSlug,
+        rehypeAutolinkHeadings,
+        rehypeKatex,
+        rehypeMathFlag,
+        [rehypeCitation, { path: dir('./data') }],
+        [rehypePrismPlus, { ignoreMissing: true }],
+        rehypeExternalLinks,
+        rehypePreWrapper,
+      ],
+    }),
+  },
   fonts: [
     {
       provider: fontProviders.google(),

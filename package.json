@@ -45,6 +45,7 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@astrojs/markdown-remark": "7.3.10",
     "@eslint/js": "^9.39.5",
     "@next/bundle-analyzer": "16.4.6",
     "@svgr/webpack": "^8.1.0",
