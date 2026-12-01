@@ -2,7 +2,7 @@ import { globby } from 'globby'
 import prettier from 'prettier'
 import siteMetadata from '../data/siteMetadata.js'
 
-// Sitemap of a static build in `dir` (out/ for Next.js, dist/ for Astro). It lists every page
+// Sitemap of a static build in `dir` (out/). It lists every page
 // under <dir>/<locale>/. The root and the pre-bilingual URLs only redirect to a locale, so they are
 // left out.
 export async function buildSitemap(dir) {

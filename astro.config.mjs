@@ -1,5 +1,4 @@
-// Astro build that runs alongside Next.js while the site moves over (see src/).
-// `yarn build:astro` writes static files to dist/. The public build still comes from Next.js (out/).
+// `yarn build` writes the static site to out/, which GitHub Pages and Vercel serve.
 import { fileURLToPath } from 'node:url'
 import { defineConfig, fontProviders, svgoOptimizer } from 'astro/config'
 import mdx from '@astrojs/mdx'
@@ -24,13 +23,13 @@ const dir = (path) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   site: 'https://chorkaichan.github.io',
-  outDir: './dist',
+  outDir: './out',
   trailingSlash: 'always',
   integrations: [mdx(), staticFiles(), pictures()],
   // Fetches a page when the pointer rests on its link, so the next page opens at once.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  // Same plugins and order as lib/mdx.js. GFM is on by default in Astro. Smartypants and Shiki
-  // are turned off because the Next.js build does not change quotes and highlights with Prism.
+  // GFM is on by default in Astro. Smartypants and Shiki are turned off: quotes stay as written and
+  // code is highlighted with Prism (css/prism.css).
   markdown: {
     syntaxHighlight: false,
     processor: unified({
@@ -60,19 +59,15 @@ export default defineConfig({
     },
   ],
   experimental: {
-    // Drops the <title> in the social icons, as svgr does for the Next.js build. A screen reader
-    // reads the icon's name from the sr-only text next to it.
+    // Drops the <title> in the social icons. A screen reader reads the icon's name from the sr-only
+    // text next to it.
     svgOptimizer: svgoOptimizer({ plugins: ['preset-default', 'removeTitle'] }),
   },
   vite: {
     resolve: {
-      // Same aliases as jsconfig.json, so src/ can share lib/ and data/ with the Next.js pages.
       alias: {
-        '@/components': dir('./components'),
         '@/data': dir('./data'),
-        '@/layouts': dir('./layouts'),
         '@/lib': dir('./lib'),
-        '@/css': dir('./css'),
       },
     },
   },

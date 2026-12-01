@@ -1,4 +1,4 @@
-// Number of posts on each page of the blog list, as in pages/[locale]/blog.js.
+// Number of posts on each page of the blog list.
 export const POSTS_PER_PAGE = 5
 
 export const paginate = (posts, page) => ({

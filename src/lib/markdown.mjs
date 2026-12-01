@@ -1,13 +1,11 @@
-// remark and rehype plugins that make Astro render posts with the same HTML as lib/mdx.js and
-// components/MDXComponents.js. The Next.js plugins emit JSX nodes, which plain .md files cannot
-// hold, so these versions set hast names and properties instead.
+// remark and rehype plugins for the posts. They set hast names and properties, so plain .md files
+// and .mdx files get the same HTML.
 import fs from 'node:fs'
 import path from 'node:path'
 import { imageSize } from 'image-size'
 import { SKIP, visit } from 'unist-util-visit'
 
-// ```js:title.js puts <div class="remark-code-title">title.js</div> before the code block,
-// as lib/remark-code-title.js does.
+// ```js:title.js puts <div class="remark-code-title">title.js</div> before the code block.
 export function remarkCodeTitles() {
   return (tree) =>
     visit(tree, 'code', (node, index, parent) => {
@@ -26,8 +24,7 @@ export function remarkCodeTitles() {
     })
 }
 
-// A paragraph with a local image becomes <div><img ... width height></div>, as
-// lib/remark-img-to-jsx.js and components/Image.js render it. Like the Next.js version, the
+// A paragraph with a local image becomes <div><img ... width height></div>. The
 // paragraph keeps only the image.
 export function remarkImageSize() {
   const publicDir = path.join(process.cwd(), 'public')
@@ -50,7 +47,7 @@ export function remarkImageSize() {
     )
 }
 
-// Links that leave the site open in a new tab, as components/Link.js does.
+// Links that leave the site open in a new tab.
 export function rehypeExternalLinks() {
   return (tree) =>
     visit(tree, 'element', (node) => {
@@ -61,8 +58,7 @@ export function rehypeExternalLinks() {
     })
 }
 
-// Code blocks are wrapped in <div class="relative"><pre>, as components/Pre.js renders them.
-// Pre.js drops the class of <pre>, so this does too.
+// Code blocks are wrapped in <div class="relative"><pre>, and the class of <pre> is dropped.
 export function rehypePreWrapper() {
   return (tree) =>
     visit(tree, 'element', (node, index, parent) => {
@@ -78,7 +74,7 @@ export function rehypePreWrapper() {
 }
 
 // Sets `hasMath` in the post's frontmatter when rehype-katex rendered math, so that only those
-// pages load the KaTeX stylesheet, as components/MDXComponents.js does.
+// pages load the KaTeX stylesheet.
 export function rehypeMathFlag() {
   return (tree, file) => {
     let hasMath = false

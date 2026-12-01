@@ -10,7 +10,6 @@ export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale } }))
 }
 
-// Same markup as layouts/AuthorLayout.js, the only author layout.
 const { locale } = Astro.params
 const t = messages[locale]
 const entry = await getAuthorEntry(locale, 'default')

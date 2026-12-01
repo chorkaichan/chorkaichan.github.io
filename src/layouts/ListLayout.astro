@@ -5,9 +5,9 @@ import messages from '@/data/i18n'
 import { localePath } from '@/lib/i18n'
 import formatDate from '@/lib/utils/formatDate'
 
-// Same markup as layouts/ListLayout.js. Every post is in the HTML so that the search box can
+// Every post is in the HTML so that the search box can
 // find posts on other pages; posts outside this page start hidden. The inline script below does
-// what the React state did: it filters on each keystroke and hides the pagination while searching.
+// the filtering: it filters on each keystroke and hides the pagination while searching.
 const { locale, posts, title, initialDisplayPosts = [], pagination } = Astro.props
 const t = messages[locale]
 const shown = new Set((initialDisplayPosts.length ? initialDisplayPosts : posts).map((p) => p.id))

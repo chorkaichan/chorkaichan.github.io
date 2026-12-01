@@ -3,8 +3,7 @@ import { isPublished } from '@/lib/publish'
 import { DEFAULT_LOCALE, LOCALES, localePath } from '@/lib/i18n'
 import kebabCase from '@/lib/utils/kebabCase'
 
-// Published posts of a locale, newest first. Drafts and posts whose date has not come are left out,
-// as in lib/content.js.
+// Published posts of a locale, newest first. Drafts and posts whose date has not come are left out.
 export async function getPosts(locale) {
   const now = new Date()
   const entries = await getCollection(
@@ -14,13 +13,13 @@ export async function getPosts(locale) {
   return (
     entries
       .map((entry) => ({ ...entry, slug: entry.id.slice(locale.length + 1) }))
-      // Same order as lib/mdx.js: newest first, then by file name.
+      // Newest first, then by file name.
       .sort((a, b) => a.id.localeCompare(b.id))
       .sort((a, b) => new Date(b.data.date) - new Date(a.data.date))
   )
 }
 
-// Tag slug => number of published posts, counted in file name order like lib/tags.js so that
+// Tag slug => number of published posts, counted in file name order so that
 // tags with the same count keep the same order on the tags page.
 export async function getTags(locale) {
   const posts = (await getPosts(locale)).sort((a, b) => a.id.localeCompare(b.id))
@@ -37,7 +36,7 @@ export async function getTags(locale) {
 export const postsWithTag = (posts, tag) =>
   posts.filter((post) => post.data.tags.some((t) => kebabCase(t) === tag))
 
-// Falls back to the Japanese profile when an author has no translation yet, as lib/content.js does.
+// Falls back to the Japanese profile when an author has no translation yet.
 export const getAuthorEntry = async (locale, name) =>
   (await getEntry('authors', `${locale}/${name}`)) ??
   (await getEntry('authors', `${DEFAULT_LOCALE}/${name}`))

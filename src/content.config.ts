@@ -2,7 +2,7 @@ import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 
-// Posts are shared with the Next.js build: data/blog/<locale>/<slug>.md(x).
+// Posts: data/blog/<locale>/<slug>.md(x).
 // The entry id is `<locale>/<slug>`.
 const blog = defineCollection({
   loader: glob({

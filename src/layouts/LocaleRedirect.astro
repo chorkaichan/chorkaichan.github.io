@@ -6,7 +6,7 @@ import ThemeScript from '../components/ThemeScript.astro'
 import SEO from '../components/SEO.astro'
 
 // Sends a visitor from a path without a locale (`/`, or a URL from before the site was bilingual)
-// to the same page in their language, as components/LocaleRedirect.js does. GitHub Pages cannot
+// to the same page in their language. GitHub Pages cannot
 // redirect on the server, so an inline script in <head> does it before the page renders; without
 // JavaScript the meta refresh falls back to the Japanese page.
 //

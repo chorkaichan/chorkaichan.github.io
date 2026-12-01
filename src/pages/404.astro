@@ -4,8 +4,8 @@ import { detectLocaleScript } from '../lib/detect-locale'
 import messages from '@/data/i18n'
 import { DEFAULT_LOCALE, LOCALES, LOCALE_META, localePath } from '@/lib/i18n'
 
-// The same 404.html is served for every missing URL, so the language is picked in the browser, as
-// pages/404.js does: the locale in the URL, then the visitor's language. The page holds a copy for
+// The same 404.html is served for every missing URL, so the language is picked in the browser:
+// the locale in the URL, then the visitor's language. The page holds a copy for
 // each locale; the head script hides the others before the first paint and the body script removes
 // them, so the menu script sees one copy. Without JavaScript the Japanese copy shows.
 const alternates = Object.fromEntries(LOCALES.map((l) => [l, { href: localePath(l) }]))

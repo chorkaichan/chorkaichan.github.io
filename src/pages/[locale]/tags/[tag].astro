@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 const { locale, tag } = Astro.params
 const posts = postsWithTag(await getPosts(locale), tag)
 const alternates = await tagAlternates(tag)
-// Capitalize the first letter and turn spaces into dashes, as pages/[locale]/tags/[tag].js does.
+// Capitalize the first letter and turn spaces into dashes.
 const title = tag[0].toUpperCase() + tag.split(' ').join('-').slice(1)
 const description = `${tag} tags - ${siteMetadata.author}`
 ---

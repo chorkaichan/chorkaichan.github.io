@@ -2,7 +2,6 @@
 import messages from '@/data/i18n'
 import { localePath } from '@/lib/i18n'
 
-// Same markup as components/Pagination.js.
 const { locale, currentPage, totalPages } = Astro.props
 const t = messages[locale]
 const prevPage = currentPage - 1 > 0

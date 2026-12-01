@@ -8,7 +8,7 @@ import messages from '@/data/i18n'
 import { localePath } from '@/lib/i18n'
 import formatDate from '@/lib/utils/formatDate'
 
-// Same markup as layouts/PostSimple.js, with the same scripts as PostLayout.
+// The simpler post layout, with the same scripts as PostLayout.
 const { locale, slug, frontMatter, prev, next } = Astro.props
 const t = messages[locale]
 const { date, title } = frontMatter

@@ -84,12 +84,14 @@ I wanted it to be nearly as feature-rich as popular blogging templates like [bea
 First, run the development server:
 
 ```bash
-npm run dev
+yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:4321](http://localhost:4321) with your browser to see the result.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+This site is built with [Astro](https://astro.build/). Pages live in `src/pages/[locale]/`, and the page auto-updates as you edit the file.
+
+To build the static site, run `yarn build`. The output goes to `out/`.
 
 ## Extend / Customize
 
@@ -111,13 +113,13 @@ You can start editing the page by modifying `pages/index.js`. The page auto-upda
 
 `css/prism.css` - controls the styles associated with the code blocks. Feel free to customize it and use your preferred prismjs theme e.g. [prism themes](https://github.com/PrismJS/prism-themes).
 
-`components/social-icons` - to add other icons, simply copy an svg file from [Simple Icons](https://simpleicons.org/) and map them in `index.js`. Other icons uses [heroicons](https://heroicons.com/).
+`src/components/social-icons` - to add other icons, copy an svg file from [Simple Icons](https://simpleicons.org/) and map it in `src/components/SocialIcon.astro`. Other icons use [heroicons](https://heroicons.com/).
 
-`components/MDXComponents.js` - pass your own JSX code or React component by specifying it over here. You can then call them directly in the `.mdx` or `.md` file. By default, a custom link and image component is passed.
+`src/components` - Astro components shared by the pages.
 
-`layouts` - main templates used in pages.
+`src/layouts` - main templates used in pages.
 
-`pages` - pages to route to. Read the [Next.js documentation](https://nextjs.org/docs) for more information
+`src/pages` - pages to route to. Read the [Astro documentation](https://docs.astro.build/) for more information.
 
 ## Post
 
@@ -183,13 +185,9 @@ Follow the interactive prompt to generate a post with pre-filled front matter.
 
 ## Deploy
 
-**Vercel**  
-The easiest way to deploy the template is to use the [Vercel Platform](https://vercel.com) from the creators of Next.js. Check out the [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
-
-**Netlify / Github Pages / Firebase etc.**  
-As the template uses `next/image` for image optimization, additional configurations has to be made to deploy on other popular static hosting websites like [Netlify](https://www.netlify.com/) or [Github Pages](https://pages.github.com/). An alternative image optimization provider such as Imgix, Cloudinary or Akamai has to be used. Alternatively, replace the `next/image` component with a standard `<img>` tag. See [`next/image` documentation](https://nextjs.org/docs/basic-features/image-optimization) for more details.
-
-The API routes used in the newsletter component cannot be used in a static site export. You will need to use a form API endpoint provider and substitute the route in the newsletter component accordingly. Other hosting platforms such as Netlify also offer alternative solutions - please refer to their docs for more information.
+`yarn build` writes the static site to `out/`.
+GitHub Actions (`.github/workflows/main.yml`) builds the site and publishes `out/` to GitHub Pages on every push to `main` and once a day.
+Vercel builds previews of every branch except `main` (see `vercel.json`).
 
 ## Support
 

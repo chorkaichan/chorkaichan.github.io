@@ -8,8 +8,7 @@ import CodeCopy from '../components/CodeCopy.astro'
 import messages from '@/data/i18n'
 import { LOCALE_META, localePath } from '@/lib/i18n'
 
-// Same markup as layouts/PostLayout.js. The scroll buttons, the comments and the copy buttons of
-// the code blocks are small scripts instead of React components.
+// The scroll buttons, the comments and the copy buttons of the code blocks are small scripts.
 const { locale, slug, frontMatter, authorDetails, prev, next } = Astro.props
 const t = messages[locale]
 const { date, title, tags } = frontMatter

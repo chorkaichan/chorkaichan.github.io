@@ -1,5 +1,4 @@
-// RSS feeds, written by the same generator as the Next.js build (lib/generate-rss.js), so the
-// feeds stay the same: one per locale and one per tag. The Japanese feeds also live at the paths
+// RSS feeds, written by lib/generate-rss.js: one per locale and one per tag. The Japanese feeds also live at the paths
 // from before the site was bilingual (/feed.xml, /tags/<tag>/feed.xml).
 import generateRss from '@/lib/generate-rss'
 import { feedPosts, getPosts, getTags, postsWithTag } from './posts'

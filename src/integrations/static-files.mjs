@@ -4,14 +4,15 @@ import { fileURLToPath } from 'node:url'
 import { globby } from 'globby'
 import { buildSitemap } from '../../scripts/sitemap.mjs'
 
-// Files the Next.js build writes into public/ (gitignored). Astro skips a route when public/ has a
-// file at the same path, so these would hide the feeds and the sitemap that Astro builds.
+// Files the old Next.js build wrote into public/ (gitignored), which may still be in a checkout.
+// Astro skips a route when public/ has a file at the same path, so these would hide the feeds and
+// the sitemap that Astro builds.
 const NEXT_GENERATED = ['feed.xml', 'sitemap.xml', '{ja,en}/**/*.xml', 'tags/**/*.xml']
 
 // Prepares public/ and finishes dist/ around the Astro build:
-// - removes the files the Next.js build left in public/, so the Astro routes write them,
-// - writes sitemap.xml from the built pages, as scripts/generate-sitemap.mjs does for out/,
-// - copies 404.html to 404/index.html, the two files the Next.js export has.
+// - removes the files the old Next.js build left in public/, so the Astro routes write them,
+// - writes sitemap.xml from the built pages,
+// - copies 404.html to 404/index.html, so both URLs keep working as before the move to Astro.
 export default function staticFiles() {
   let publicDir
   return {

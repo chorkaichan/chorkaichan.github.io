@@ -1,8 +1,8 @@
 ---
 import siteMetadata from '@/data/siteMetadata'
 
-// The analytics of components/analytics, loaded the way next/script's `lazyOnload` does: once the
-// page has loaded and the browser is idle. Only production builds include them, as in Next.js.
+// The analytics set in data/siteMetadata.js, loaded once the page has loaded and the browser is
+// idle. Only production builds include them.
 const { plausibleDataDomain, simpleAnalytics, googleAnalyticsId } = siteMetadata.analytics
 const scripts = []
 if (plausibleDataDomain) {

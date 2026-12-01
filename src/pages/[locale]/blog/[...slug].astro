@@ -17,7 +17,7 @@ export async function getStaticPaths() {
     posts.forEach((post, index) => {
       paths.push({
         params: { locale, slug: post.slug },
-        // Older post first, as in pages/[locale]/blog/[...slug].js.
+        // Older post first.
         props: { post, prev: posts[index + 1] || null, next: posts[index - 1] || null },
       })
     })

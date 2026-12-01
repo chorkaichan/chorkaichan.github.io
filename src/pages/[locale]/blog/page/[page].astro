@@ -7,7 +7,7 @@ import { POSTS_PER_PAGE, paginate } from '../../../../lib/blog'
 import messages from '@/data/i18n'
 import { LOCALES } from '@/lib/i18n'
 
-// Pages 1 to N, as pages/[locale]/blog/page/[page].js builds them (page 1 too).
+// Pages 1 to N (page 1 too).
 export async function getStaticPaths() {
   const paths = []
   for (const locale of LOCALES) {

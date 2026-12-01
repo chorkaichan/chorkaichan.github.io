@@ -8,7 +8,7 @@ import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import Analytics from '../components/Analytics.astro'
 
-// Page shell: the same markup as pages/_document.js, pages/_app.js and LayoutWrapper.
+// Page shell of every page.
 // The two inline scripts set the theme before the first paint and handle the theme switch, the
 // mobile menu and the language links. Post pages add a few small scripts (see PostLayout), and
 // every page gets Astro's prefetch script. Page changes fade with cross-document View
@@ -17,7 +17,7 @@ import Analytics from '../components/Analytics.astro'
 // A page that cannot know its locale at build time (404.html) passes `locales` and one named slot
 // per locale instead of the default slot. Every locale's copy of the page is rendered; the page
 // shows `locale` until its own inline script picks another and removes the rest (see 404.astro).
-// `seo={false}` leaves out the SEO tags, as on the Next.js 404 page.
+// `seo={false}` leaves out the SEO tags (the 404 page).
 const { locale, alternates, locales, seo: withSeo = true, ...seo } = Astro.props
 const copies = locales
   ? await Promise.all(locales.map(async (l) => ({ l, html: await Astro.slots.render(l) })))

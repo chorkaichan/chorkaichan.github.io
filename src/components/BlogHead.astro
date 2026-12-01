@@ -1,7 +1,7 @@
 ---
 import { siteMetadata } from '../lib/site'
 
-// The article tags that BlogSEO in components/SEO.js adds on top of the common SEO tags.
+// The article tags that post pages add on top of the common SEO tags.
 // They go into the <head> slot of BaseLayout.
 const { url, title, summary, date, lastmod, authorDetails, featuredImages, hasMath } = Astro.props
 const publishedAt = new Date(date).toISOString()

@@ -11,7 +11,7 @@ export function getStaticPaths() {
 
 const { locale } = Astro.params
 const t = messages[locale]
-// The links open in a new tab, as components/Link.js does for external URLs.
+// The links open in a new tab.
 const external = { target: '_blank', rel: 'noopener noreferrer' }
 ---
 
@@ -28,7 +28,6 @@ const external = { target: '_blank', rel: 'noopener noreferrer' }
       <div class="flex flex-wrap -m-4">
         {
           projectsData.map(({ title, description, imgSrc, href }) => (
-            // Same markup as components/Card.js.
             <div class="p-4 md:w-1/2 md" style="max-width:544px">
               <div class="h-full overflow-hidden border-2 border-gray-200/60 rounded-md dark:border-gray-700/60">
                 {href ? (
