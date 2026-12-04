@@ -30,6 +30,8 @@ A formal spec describes a system with three things:
 
 You leave out implementation details like SQL and HTTP and only describe what can happen. This is called a model. A model checker follows every possible order of actions, explores every reachable state, and when a property breaks, returns the steps that led there as a counterexample.
 
+![The three parts of a formal spec, and how a model checker returns a counterexample](/static/images/en/2026_12_05_01.png)
+
 Quint is a specification language whose syntax is close to TypeScript, so it's relatively easy to read for people who write TypeScript every day. This time I wrote the models in Quint, translated them to TLA+, and explored them exhaustively with the TLC model checker.
 
 ## What the formal spec was good for
@@ -43,6 +45,8 @@ On the first model, TLC quickly found a way to oversell:
 3. Time passes, buyer 1's hold expires, and the ticket goes back into stock
 4. Buyer 2 reserves the returned ticket
 5. Buyer 1's webhook arrives and the order becomes paid. Capacity is exceeded
+
+![The steps of the oversell counterexample](/static/images/en/2026_12_05_02.png)
 
 This race only happens when a payment, a hold expiring, another buyer's reservation and a late webhook overlap in exactly this order, and you won't find it by reading each operation on its own. In a feature where separately running processes such as orders, payments, webhooks and scheduled jobs all touch the same inventory, I don't think it's realistic for a person to enumerate every way they can overlap. Once it's written as a model, the model checker tries every possible order, so the search for races can be left to the machine. I think formal specs are especially well suited to concurrent processing like this.
 
@@ -61,6 +65,8 @@ A counterexample is a concrete sequence of "this happens, in this order," so it 
 There are usually several ways to fix a bug. I gave the model boolean settings (flags) that switch how the implementation behaves, such as "check the hold's expiry when applying a payment" or "re-check stock." Running an exhaustive search for each combination of flags shows, with counterexamples, which fixes keep the properties and which break them, so you can compare candidate fixes without rewriting the implementation for each one.
 
 For the late webhook, one option was to mark the order paid without re-checking stock. Trying it in the model produced another oversell counterexample, for the case where someone else bought the ticket while the hold was expired. So I went with the fix that marks the order paid only when stock is available.
+
+![Comparing fixes for the late webhook with an exhaustive search of the model](/static/images/en/2026_12_05_03.png)
 
 ### It keeps fixed bugs fixed
 
