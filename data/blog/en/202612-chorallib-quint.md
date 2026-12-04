@@ -32,7 +32,7 @@ You leave out implementation details and only describe what can happen. This is 
 
 ![The three parts of a formal spec, and how a model checker returns a counterexample](/static/images/en/2026_12_04_01.png)
 
-Quint is a specification language whose syntax is close to TypeScript, so it's relatively easy to read for people who write TypeScript every day. This time I wrote the models in Quint, translated them to TLA+, and explored them exhaustively with the TLC model checker.
+Quint is a specification language whose syntax is close to TypeScript, so it's relatively easy to read for people who write TypeScript. This time I wrote the models in Quint, translated them to TLA+, and explored them exhaustively with the TLC model checker.
 
 Here is a heavily simplified version of ChoralLib's order model. It has a single ticket type and card payments only, and keeps just four actions: reserving, paying, applying the webhook and time passing. The real model is about 1,000 lines long.
 
