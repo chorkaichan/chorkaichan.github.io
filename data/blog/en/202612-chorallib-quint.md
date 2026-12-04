@@ -8,7 +8,7 @@ summary: 'I verified the ticket sales in ChoralLib with a formal specification w
 
 ## Introduction
 
-ChoralLib has made its ticket sales feature, which lets choirs and artists sell concert tickets from their official pages, available to the public.
+[ChoralLib](https://ChoralLib.com) has made its ticket sales feature, which lets choirs and artists sell concert tickets from their official pages, available to the public.
 
 Since the feature deals with money and inventory, starting the day after launch I wrote the behavior of ordering, refunds and check-in as a formal specification in [Quint](https://quint-lang.org/) and checked it. As it turned out, the very first model found a way to sell more tickets than the capacity, and the following week or so was spent finding and fixing bugs with the models and code reviews.
 
