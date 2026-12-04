@@ -9,7 +9,7 @@
 
 /* Code title styles */
 .remark-code-title {
-  @apply px-5 py-3 font-mono text-sm font-bold text-gray-200 bg-gray-700 rounded-t-sm;
+  @apply px-5 py-2 font-mono text-sm font-bold text-gray-200 bg-gray-700 rounded-t-md;
 }
 
 .remark-code-title + div > pre {
@@ -17,6 +17,28 @@
 }
 
 /* Code block styles */
+.prose pre {
+  @apply my-0 text-sm leading-relaxed rounded-md;
+}
+
+/* rehypePreWrapper puts each code block in <div class="relative">; the space goes around it. */
+.prose div.relative:has(> pre) {
+  @apply mt-6 mb-6;
+}
+
+.prose .remark-code-title + div.relative {
+  @apply mt-0;
+}
+
+.prose .remark-code-title {
+  @apply mt-6;
+}
+
+/* The inline code style of .prose (pink text on a gray box) must not reach code in a block. */
+.prose pre code {
+  @apply p-0 bg-transparent rounded-none text-gray-200 font-normal;
+}
+
 .code-highlight {
   @apply float-left min-w-full;
 }
@@ -37,8 +59,9 @@
   @apply -mx-4 bg-gray-700/50 border-l-4 border-primary-500;
 }
 
+/* Line numbers from ```lang showLineNumbers. They are not selected or copied with the code. */
 .line-number::before {
-  @apply inline-block w-4 mr-4 -ml-2 text-right text-gray-400;
+  @apply inline-block w-6 mr-4 -ml-2 pr-2 text-right text-gray-500 border-r border-gray-600 select-none;
   content: attr(line);
 }
 
@@ -53,8 +76,8 @@
 .token.comment,
 .token.prolog,
 .token.cdata {
-  color: rgb(99, 119, 119);
-  font-style: italic;
+  /* Lighter than Night Owl, and upright: slanted Japanese is hard to read. */
+  color: rgb(128, 148, 148);
 }
 
 .token.punctuation {
