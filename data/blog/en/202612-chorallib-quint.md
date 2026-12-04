@@ -58,7 +58,7 @@ For example, if someone paid within the hold period but the webhook arrived late
 
 ### Counterexamples turn straight into tests
 
-A counterexample is a concrete sequence of "this happens, in this order," so it can be rewritten directly as a test that calls the implementation's functions in sequence. For example, I turned the oversell counterexample above into a test that calls the real functions for reserving, paying, expiring the hold, the second reservation and applying the payment, in the same order. Running it, a ticket type with a capacity of 2 ended up with 4 tickets held, confirming that the race found in the model also happens in the implementation. Since it's a bug with reproduction steps rather than a vague worry, deciding whether to fix it is quick.
+A counterexample is a concrete sequence of "this happens, in this order," so it can be rewritten directly as a test that runs the implementation through the same steps. For example, for the oversell counterexample above, the test sets up a ticket type with a capacity of 2, where buyer 1's hold on 2 tickets has expired and buyer 2 has since held those 2 tickets, and then applies buyer 1's payment with the real function. Running it, the number of tickets held went over capacity to 4, confirming that the race found in the model also happens in the implementation. Since it's a bug with reproduction steps rather than a vague worry, deciding whether to fix it is quick.
 
 ### You can compare fixes in the model
 
