@@ -36,7 +36,7 @@ Quint は TypeScript に近い書き方の仕様記述言語で、ふだん Type
 
 ChoralLib の注文のモデルを、かなり簡略化すると次のようになります。券種は 1 つ、支払いはカードだけにし、アクションは予約、支払い、Webhook の反映、時間の経過の 4 つだけを残しました。実際のモデルは 1,000 行ほどあります。
 
-```quint
+```quint:tickets.qnt showLineNumbers
 module tickets {
   // 直し方を切り替えるスイッチ
   const SYNC_RECHECKS_STOCK: bool
@@ -46,14 +46,17 @@ module tickets {
   pure val HOLD = 2
 
   type Status = NoOrder | Pending | Paid | Expired
-  type Order = { status: Status, qty: int, holdLeft: int, paid: bool }
+  type Order = {
+    status: Status, qty: int, holdLeft: int, paid: bool
+  }
 
   // 状態：買う人ごとの注文
   var orders: str -> Order
 
   def held: int = BUYERS.fold(0, (sum, b) => {
     val o = orders.get(b)
-    val holding = o.status == Paid or (o.status == Pending and o.holdLeft > 0)
+    val holding = o.status == Paid
+      or (o.status == Pending and o.holdLeft > 0)
     if (holding) sum + o.qty else sum
   })
 
@@ -67,7 +70,8 @@ module tickets {
   action reserve(b: str, q: int): bool = all {
     orders.get(b).status == NoOrder,
     CAPACITY - held >= q,
-    orders' = orders.set(b, { status: Pending, qty: q, holdLeft: HOLD, paid: false }),
+    orders' = orders.set(b,
+      { status: Pending, qty: q, holdLeft: HOLD, paid: false }),
   }
 
   // アクション：押さえの期限内にカードで支払う（Webhook はまだ）
@@ -87,14 +91,17 @@ module tickets {
       or held + o.qty <= CAPACITY
     all {
       o.status == Pending, o.paid,
-      orders' = orders.set(b, { ...o, status: if (canSell) Paid else Expired }),
+      orders' = orders.set(b,
+        { ...o, status: if (canSell) Paid else Expired }),
     }
   }
 
   // アクション：時間が過ぎ、押さえの残り時間が減る
   action timePasses = orders' = BUYERS.mapBy(b => {
     val o = orders.get(b)
-    if (o.status == Pending and o.holdLeft > 0) { ...o, holdLeft: o.holdLeft - 1 } else o
+    if (o.status == Pending and o.holdLeft > 0)
+      { ...o, holdLeft: o.holdLeft - 1 }
+    else o
   })
 
   action step = any {

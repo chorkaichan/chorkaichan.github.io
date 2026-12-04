@@ -9,6 +9,8 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeKatex from 'rehype-katex'
 import rehypeCitation from 'rehype-citation'
 import rehypePrismPlus from 'rehype-prism-plus'
+import { refractor } from 'refractor/all'
+import quint from './src/lib/prism-quint.mjs'
 import {
   rehypeExternalLinks,
   rehypeMathFlag,
@@ -20,6 +22,9 @@ import staticFiles from './src/integrations/static-files.mjs'
 import pictures, { rehypePicture } from './src/integrations/pictures.mjs'
 
 const dir = (path) => fileURLToPath(new URL(path, import.meta.url))
+
+// rehype-prism-plus highlights with this refractor instance, so the Quint grammar is added to it.
+refractor.register(quint)
 
 export default defineConfig({
   site: 'https://chorkaichan.github.io',

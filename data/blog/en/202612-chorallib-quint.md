@@ -36,7 +36,7 @@ Quint is a specification language whose syntax is close to TypeScript, so it's r
 
 Here is a heavily simplified version of ChoralLib's order model. It has a single ticket type and card payments only, and keeps just four actions: reserving, paying, applying the webhook and time passing. The real model is about 1,000 lines long.
 
-```quint
+```quint:tickets.qnt showLineNumbers
 module tickets {
   // Switch between fixes
   const SYNC_RECHECKS_STOCK: bool
@@ -46,14 +46,17 @@ module tickets {
   pure val HOLD = 2
 
   type Status = NoOrder | Pending | Paid | Expired
-  type Order = { status: Status, qty: int, holdLeft: int, paid: bool }
+  type Order = {
+    status: Status, qty: int, holdLeft: int, paid: bool
+  }
 
   // State: each buyer's order
   var orders: str -> Order
 
   def held: int = BUYERS.fold(0, (sum, b) => {
     val o = orders.get(b)
-    val holding = o.status == Paid or (o.status == Pending and o.holdLeft > 0)
+    val holding = o.status == Paid
+      or (o.status == Pending and o.holdLeft > 0)
     if (holding) sum + o.qty else sum
   })
 
@@ -67,10 +70,11 @@ module tickets {
   action reserve(b: str, q: int): bool = all {
     orders.get(b).status == NoOrder,
     CAPACITY - held >= q,
-    orders' = orders.set(b, { status: Pending, qty: q, holdLeft: HOLD, paid: false }),
+    orders' = orders.set(b,
+      { status: Pending, qty: q, holdLeft: HOLD, paid: false }),
   }
 
-  // Action: pay by card within the hold (webhook not yet arrived)
+  // Action: pay by card within the hold (no webhook yet)
   action pay(b: str): bool = {
     val o = orders.get(b)
     all {
@@ -79,7 +83,7 @@ module tickets {
     }
   }
 
-  // Action: the webhook arrives and the payment is applied to the order
+  // Action: the webhook arrives; apply the payment
   action syncPayment(b: str): bool = {
     val o = orders.get(b)
     val canSell = o.holdLeft > 0
@@ -87,14 +91,17 @@ module tickets {
       or held + o.qty <= CAPACITY
     all {
       o.status == Pending, o.paid,
-      orders' = orders.set(b, { ...o, status: if (canSell) Paid else Expired }),
+      orders' = orders.set(b,
+        { ...o, status: if (canSell) Paid else Expired }),
     }
   }
 
   // Action: time passes and holds run down
   action timePasses = orders' = BUYERS.mapBy(b => {
     val o = orders.get(b)
-    if (o.status == Pending and o.holdLeft > 0) { ...o, holdLeft: o.holdLeft - 1 } else o
+    if (o.status == Pending and o.holdLeft > 0)
+      { ...o, holdLeft: o.holdLeft - 1 }
+    else o
   })
 
   action step = any {
