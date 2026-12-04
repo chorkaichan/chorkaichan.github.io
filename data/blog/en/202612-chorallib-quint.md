@@ -80,9 +80,17 @@ For each bug, I followed roughly this flow:
 
 ![The flow for fixing the code based on the spec, in six steps: decide, transcribe, search, reproduce, fix and keep](/static/images/en/2026_12_05_04.png)
 
+1. Decide what must not happen, as a property
+2. Map the implementation's functions to the model's actions, and transcribe the implementation into the model
+3. Run an exhaustive search and get a counterexample if a property breaks
+4. Rewrite the counterexample as a test and check whether it also happens in the implementation
+5. Put candidate fixes into the model and check whether the properties hold
+6. Fix the implementation, and confirm that both the tests and the exhaustive search pass
+7. Keep the pre-fix implementation in the model and keep confirming that the property breaks for it
+
 ### When a counterexample appears, decide what's wrong
 
-A counterexample doesn't always mean the implementation is wrong. There are three possibilities: the property is right and the implementation doesn't satisfy it; the state in the counterexample is actually acceptable; or the model allows steps that can't happen in the implementation. The "reproduce" step, where the counterexample is checked in the implementation, is how you tell which.
+A counterexample doesn't always mean the implementation is wrong. There are three possibilities: the property is right and the implementation doesn't satisfy it; the state in the counterexample is actually acceptable; or the model allows steps that can't happen in the implementation. Reproducing the counterexample in the implementation in step 4 is how you tell which.
 
 For example, the check-in model produced a counterexample where, if staff scanned a ticket while it was being refunded, the buyer got in and also got their money back. Here I didn't relax the property "checked-in tickets are not refunded"; I fixed the implementation instead.
 
