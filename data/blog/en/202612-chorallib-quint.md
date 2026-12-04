@@ -12,7 +12,7 @@ summary: 'I verified the ticket sales in ChoralLib with a formal specification w
 
 Since the feature deals with money and inventory, starting the day after launch I wrote the behavior of ordering, refunds and check-in as a formal specification in [Quint](https://quint-lang.org/) and checked it. As it turned out, the very first model found a way to sell more tickets than the capacity, and the following week or so was spent finding and fixing bugs with the models and code reviews.
 
-Rather than going through each bug in detail, I want to note down, for my own record, what the formal spec was actually good for, and how I went from the spec to fixes in the code.
+In this post, I want to note down, for my own record, what the formal spec was actually good for, and how I went from the spec to fixes in the code.
 
 ## Why tests aren't enough
 
