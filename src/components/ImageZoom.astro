@@ -1,0 +1,72 @@
+---
+// Opens a post image in a full-screen dialog when it is clicked.
+// Each image in the post is wrapped in a button. The dialog shows a copy of the <picture> with
+// sizes="100vw", so the browser fetches a wider variant than the one in the post column. A click
+// anywhere or Esc closes it.
+import messages from '@/data/i18n'
+
+const { locale } = Astro.props
+const t = messages[locale]
+---
+
+<dialog
+  id="image-zoom"
+  class="m-auto max-w-none max-h-none w-screen h-screen bg-transparent p-0 backdrop:bg-black/80 cursor-zoom-out"
+  aria-label={t.zoomedImage}
+  data-open-label={t.zoomImage}
+>
+  <div class="flex items-center justify-center w-full h-full p-4" data-image-zoom-body></div>
+  <button
+    type="button"
+    class="absolute right-4 top-4 w-10 h-10 p-2 rounded-full bg-gray-800/80 text-gray-100 hover:bg-gray-700"
+    aria-label={t.closeImage}
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"
+      ></path>
+    </svg>
+  </button>
+</dialog>
+
+<style is:global>
+  html:has(#image-zoom[open]) {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('image-zoom') as HTMLDialogElement | null
+  const body = dialog?.querySelector<HTMLElement>('[data-image-zoom-body]')
+
+  if (dialog && body) {
+    const openLabel = dialog.dataset.openLabel ?? ''
+
+    const open = (image: HTMLElement) => {
+      const copy = image.cloneNode(true) as HTMLElement
+      copy.querySelectorAll('source').forEach((source) => source.setAttribute('sizes', '100vw'))
+      const img = copy instanceof HTMLImageElement ? copy : copy.querySelector('img')
+      if (!img) return
+      img.loading = 'eager'
+      img.className = 'max-w-full max-h-full w-auto h-auto object-contain'
+      body.replaceChildren(copy)
+      dialog.showModal()
+    }
+
+    dialog.addEventListener('click', () => dialog.close())
+    dialog.addEventListener('close', () => body.replaceChildren())
+
+    document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+      if (img.closest('a, button')) return
+      const image = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'block w-full cursor-zoom-in'
+      button.setAttribute('aria-haspopup', 'dialog')
+      if (img.alt) button.title = openLabel
+      else button.setAttribute('aria-label', openLabel)
+      image.replaceWith(button)
+      button.append(image)
+      button.addEventListener('click', () => open(image))
+    })
+  }
+</script>

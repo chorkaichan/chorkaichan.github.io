@@ -4,6 +4,7 @@ import PageTitle from '../components/PageTitle.astro'
 import ScrollTopAndComment from '../components/ScrollTopAndComment.astro'
 import Comments from '../components/Comments.astro'
 import CodeCopy from '../components/CodeCopy.astro'
+import ImageZoom from '../components/ImageZoom.astro'
 import messages from '@/data/i18n'
 import { localePath } from '@/lib/i18n'
 import formatDate from '@/lib/utils/formatDate'
@@ -76,3 +77,4 @@ const { date, title } = frontMatter
 </article>
 </SectionContainer>
 <CodeCopy />
+<ImageZoom locale={locale} />
