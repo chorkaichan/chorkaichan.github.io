@@ -6,10 +6,11 @@ import PageTitle from '../components/PageTitle.astro'
 import ScrollTopAndComment from '../components/ScrollTopAndComment.astro'
 import Comments from '../components/Comments.astro'
 import CodeCopy from '../components/CodeCopy.astro'
+import ImageZoom from '../components/ImageZoom.astro'
 import messages from '@/data/i18n'
 import { LOCALE_META, localePath } from '@/lib/i18n'
 
-// The scroll buttons, the comments and the copy buttons of the code blocks are small scripts.
+// The scroll buttons, the comments and the copy buttons of the code blocks and the image zoom are small scripts.
 const { locale, slug, frontMatter, authorDetails, prev, next } = Astro.props
 const t = messages[locale]
 const { date, title, tags } = frontMatter
@@ -141,3 +142,4 @@ const postDateTemplate = { weekday: 'long', year: 'numeric', month: 'long', day:
 </article>
 </SectionContainer>
 <CodeCopy />
+<ImageZoom locale={locale} />
