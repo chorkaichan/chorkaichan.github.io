@@ -1,6 +1,6 @@
 ---
 title: 'Finding and Fixing Ticketing Bugs with Formal Specs: ChoralLib and Quint in Practice'
-date: '2026-12-05'
+date: '2026-12-04'
 tags: ['Dev Updates', 'ChoralLib']
 draft: false
 summary: 'I verified the ticket sales in ChoralLib with a formal specification written in Quint, and found and fixed bugs such as selling more tickets than capacity. This post covers how a formal spec finds bugs that are hard to catch with tests, and how I used the counterexamples to fix the code.'
@@ -30,7 +30,7 @@ A formal spec describes a system with three things:
 
 You leave out implementation details and only describe what can happen. This is called a model. A model checker follows every possible order of actions, explores every reachable state, and when a property breaks, returns the steps that led there as a counterexample.
 
-![The three parts of a formal spec, and how a model checker returns a counterexample](/static/images/en/2026_12_05_01.png)
+![The three parts of a formal spec, and how a model checker returns a counterexample](/static/images/en/2026_12_04_01.png)
 
 Quint is a specification language whose syntax is close to TypeScript, so it's relatively easy to read for people who write TypeScript every day. This time I wrote the models in Quint, translated them to TLA+, and explored them exhaustively with the TLC model checker.
 
@@ -127,7 +127,7 @@ On the first model, TLC quickly found a way to oversell:
 4. Buyer 2 reserves the returned ticket
 5. Buyer 1's webhook arrives and the order becomes paid. Capacity is exceeded
 
-![The steps of the oversell counterexample](/static/images/en/2026_12_05_02.png)
+![The steps of the oversell counterexample](/static/images/en/2026_12_04_02.png)
 
 This race only happens when a payment, a hold expiring, another buyer's reservation and a late webhook overlap in exactly this order, and you won't find it by reading each operation on its own. In a feature where separately running processes such as orders, payments, webhooks and scheduled jobs all touch the same inventory, I don't think it's realistic for a person to enumerate every way they can overlap. Once it's written as a model, the model checker tries every possible order, so the search for races can be left to the machine. I think formal specs are especially well suited to concurrent processing like this.
 
@@ -147,7 +147,7 @@ There are usually several ways to fix a bug. I gave the model boolean settings (
 
 For the late webhook, one option was to mark the order paid without re-checking stock. Trying it in the model produced another oversell counterexample, for the case where someone else bought the ticket after the hold had expired. So I went with the fix that marks the order paid only when stock is available.
 
-![Comparing fixes for the late webhook with an exhaustive search of the model](/static/images/en/2026_12_05_03.png)
+![Comparing fixes for the late webhook with an exhaustive search of the model](/static/images/en/2026_12_04_03.png)
 
 ### It keeps fixed bugs fixed
 
@@ -159,7 +159,7 @@ If someone later weakens the model or a property by accident, the properties wil
 
 For each bug, I followed roughly this flow:
 
-![The flow for fixing the code based on the spec, in six steps: decide, transcribe, search, reproduce, fix and keep](/static/images/en/2026_12_05_04.png)
+![The flow for fixing the code based on the spec, in six steps: decide, transcribe, search, reproduce, fix and keep](/static/images/en/2026_12_04_04.png)
 
 1. Decide what must not happen, as a property
 2. Map the implementation's functions to the model's actions, and transcribe the implementation into the model
