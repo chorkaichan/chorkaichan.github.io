@@ -34,6 +34,80 @@ You leave out implementation details and only describe what can happen. This is 
 
 Quint is a specification language whose syntax is close to TypeScript, so it's relatively easy to read for people who write TypeScript every day. This time I wrote the models in Quint, translated them to TLA+, and explored them exhaustively with the TLC model checker.
 
+Here is a heavily simplified version of ChoralLib's order model. It has a single ticket type and card payments only, and keeps just four actions: reserving, paying, applying the webhook and time passing. The real model is about 1,000 lines long.
+
+```quint
+module tickets {
+  // Switch between fixes
+  const SYNC_RECHECKS_STOCK: bool
+
+  pure val BUYERS = Set("b1", "b2")
+  pure val CAPACITY = 2
+  pure val HOLD = 2
+
+  type Status = NoOrder | Pending | Paid | Expired
+  type Order = { status: Status, qty: int, holdLeft: int, paid: bool }
+
+  // State: each buyer's order
+  var orders: str -> Order
+
+  def held: int = BUYERS.fold(0, (sum, b) => {
+    val o = orders.get(b)
+    val holding = o.status == Paid or (o.status == Pending and o.holdLeft > 0)
+    if (holding) sum + o.qty else sum
+  })
+
+  // Property: held and sold tickets never exceed capacity
+  val capacityRespected: bool = held <= CAPACITY
+
+  action init = orders' = BUYERS.mapBy(_ =>
+    { status: NoOrder, qty: 0, holdLeft: 0, paid: false })
+
+  // Action: reserve and hold tickets
+  action reserve(b: str, q: int): bool = all {
+    orders.get(b).status == NoOrder,
+    CAPACITY - held >= q,
+    orders' = orders.set(b, { status: Pending, qty: q, holdLeft: HOLD, paid: false }),
+  }
+
+  // Action: pay by card within the hold (webhook not yet arrived)
+  action pay(b: str): bool = {
+    val o = orders.get(b)
+    all {
+      o.status == Pending, o.holdLeft > 0, not(o.paid),
+      orders' = orders.set(b, { ...o, paid: true }),
+    }
+  }
+
+  // Action: the webhook arrives and the payment is applied to the order
+  action syncPayment(b: str): bool = {
+    val o = orders.get(b)
+    val canSell = o.holdLeft > 0
+      or not(SYNC_RECHECKS_STOCK)
+      or held + o.qty <= CAPACITY
+    all {
+      o.status == Pending, o.paid,
+      orders' = orders.set(b, { ...o, status: if (canSell) Paid else Expired }),
+    }
+  }
+
+  // Action: time passes and holds run down
+  action timePasses = orders' = BUYERS.mapBy(b => {
+    val o = orders.get(b)
+    if (o.status == Pending and o.holdLeft > 0) { ...o, holdLeft: o.holdLeft - 1 } else o
+  })
+
+  action step = any {
+    timePasses,
+    nondet b = oneOf(BUYERS)
+    nondet q = oneOf(1.to(2))
+    any { reserve(b, q), pay(b), syncPayment(b) },
+  }
+}
+```
+
+`step` says that any one of the actions happens. The model checker repeats it to try every order in which the actions can happen. With the `SYNC_RECHECKS_STOCK` switch set to `false`, an exhaustive search finds the oversell counterexample described in the next section; with it set to `true`, it finds none.
+
 ## What the formal spec was good for
 
 ### It uncovers races between concurrent processes

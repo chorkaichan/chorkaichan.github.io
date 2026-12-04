@@ -34,6 +34,80 @@ summary: 'ChoralLib のチケット販売を Quint の形式仕様で検証し�
 
 Quint は TypeScript に近い書き方の仕様記述言語で、ふだん TypeScript を書く人でも比較的読みやすいです。今回は Quint で書いたモデルを TLA+ に書き出し、モデル検査器の TLC で全探索しました。
 
+ChoralLib の注文のモデルを、かなり簡略化すると次のようになります。券種は 1 つ、支払いはカードだけにし、アクションは予約、支払い、Webhook の反映、時間の経過の 4 つだけを残しました。実際のモデルは 1,000 行ほどあります。
+
+```quint
+module tickets {
+  // 直し方を切り替えるスイッチ
+  const SYNC_RECHECKS_STOCK: bool
+
+  pure val BUYERS = Set("b1", "b2")
+  pure val CAPACITY = 2
+  pure val HOLD = 2
+
+  type Status = NoOrder | Pending | Paid | Expired
+  type Order = { status: Status, qty: int, holdLeft: int, paid: bool }
+
+  // 状態：買う人ごとの注文
+  var orders: str -> Order
+
+  def held: int = BUYERS.fold(0, (sum, b) => {
+    val o = orders.get(b)
+    val holding = o.status == Paid or (o.status == Pending and o.holdLeft > 0)
+    if (holding) sum + o.qty else sum
+  })
+
+  // 性質：押さえと売れた枚数の合計は定員を超えない
+  val capacityRespected: bool = held <= CAPACITY
+
+  action init = orders' = BUYERS.mapBy(_ =>
+    { status: NoOrder, qty: 0, holdLeft: 0, paid: false })
+
+  // アクション：予約して在庫を押さえる
+  action reserve(b: str, q: int): bool = all {
+    orders.get(b).status == NoOrder,
+    CAPACITY - held >= q,
+    orders' = orders.set(b, { status: Pending, qty: q, holdLeft: HOLD, paid: false }),
+  }
+
+  // アクション：押さえの期限内にカードで支払う（Webhook はまだ）
+  action pay(b: str): bool = {
+    val o = orders.get(b)
+    all {
+      o.status == Pending, o.holdLeft > 0, not(o.paid),
+      orders' = orders.set(b, { ...o, paid: true }),
+    }
+  }
+
+  // アクション：Webhook が届き、支払いを注文に反映する
+  action syncPayment(b: str): bool = {
+    val o = orders.get(b)
+    val canSell = o.holdLeft > 0
+      or not(SYNC_RECHECKS_STOCK)
+      or held + o.qty <= CAPACITY
+    all {
+      o.status == Pending, o.paid,
+      orders' = orders.set(b, { ...o, status: if (canSell) Paid else Expired }),
+    }
+  }
+
+  // アクション：時間が過ぎ、押さえの残り時間が減る
+  action timePasses = orders' = BUYERS.mapBy(b => {
+    val o = orders.get(b)
+    if (o.status == Pending and o.holdLeft > 0) { ...o, holdLeft: o.holdLeft - 1 } else o
+  })
+
+  action step = any {
+    timePasses,
+    nondet b = oneOf(BUYERS)
+    nondet q = oneOf(1.to(2))
+    any { reserve(b, q), pay(b), syncPayment(b) },
+  }
+}
+```
+
+`step` は、どれか 1 つのアクションが起きることを表します。モデル検査器はこれを繰り返して、アクションが起きるあらゆる順番を試します。スイッチの `SYNC_RECHECKS_STOCK` を `false` にして全探索すると、次の節で紹介する定員超過の反例が見つかり、`true` にすると見つからなくなります。
+
 ## 形式仕様で良かったこと
 
 ### 並行して動く処理の競合を洗い出せる
