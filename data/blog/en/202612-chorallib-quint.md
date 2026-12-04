@@ -28,7 +28,7 @@ A formal spec describes a system with three things:
 - **Actions**: events that change the state (reserve, pay, a webhook arrives, time passes, etc.)
 - **Properties**: things that should hold no matter what order the actions happen in (the number of valid tickets never exceeds capacity, etc.)
 
-You leave out implementation details like SQL and HTTP and only describe what can happen. This is called a model. A model checker follows every possible order of actions, explores every reachable state, and when a property breaks, returns the steps that led there as a counterexample.
+You leave out implementation details and only describe what can happen. This is called a model. A model checker follows every possible order of actions, explores every reachable state, and when a property breaks, returns the steps that led there as a counterexample.
 
 ![The three parts of a formal spec, and how a model checker returns a counterexample](/static/images/en/2026_12_05_01.png)
 
