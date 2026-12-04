@@ -1,8 +1,9 @@
 ---
 // Opens a post image in a full-screen dialog when it is clicked.
-// Each image in the post is wrapped in a button. The dialog shows a copy of the <picture> with
-// sizes="100vw", so the browser fetches a wider variant than the one in the post column. A click
-// anywhere or Esc closes it.
+// Each image in the post is wrapped in a button. The dialog shows a copy of the <picture>, sized
+// once to fit the viewport (never larger than the image itself) from its width and height
+// attributes, so it does not grow again when a wider variant finishes loading. A click anywhere
+// or Esc closes it.
 import messages from '@/data/i18n'
 
 const { locale } = Astro.props
@@ -41,13 +42,31 @@ const t = messages[locale]
   if (dialog && body) {
     const openLabel = dialog.dataset.openLabel ?? ''
 
+    // Room left for the image inside the dialog body (p-4 on each side).
+    const padding = 32
+
     const open = (image: HTMLElement) => {
       const copy = image.cloneNode(true) as HTMLElement
-      copy.querySelectorAll('source').forEach((source) => source.setAttribute('sizes', '100vw'))
       const img = copy instanceof HTMLImageElement ? copy : copy.querySelector('img')
       if (!img) return
+      const source = image instanceof HTMLImageElement ? image : image.querySelector('img')
+      const naturalWidth = Number(img.getAttribute('width')) || source?.naturalWidth || 0
+      const naturalHeight = Number(img.getAttribute('height')) || source?.naturalHeight || 0
+      if (naturalWidth && naturalHeight) {
+        const width = Math.min(
+          naturalWidth,
+          window.innerWidth - padding,
+          ((window.innerHeight - padding) * naturalWidth) / naturalHeight
+        )
+        img.style.width = `${Math.floor(width)}px`
+        img.style.aspectRatio = `${naturalWidth} / ${naturalHeight}`
+        copy.querySelectorAll('source').forEach((s) => s.setAttribute('sizes', `${Math.floor(width)}px`))
+      } else {
+        copy.querySelectorAll('source').forEach((s) => s.setAttribute('sizes', '100vw'))
+      }
       img.loading = 'eager'
-      img.className = 'max-w-full max-h-full w-auto h-auto object-contain'
+      img.className = 'block max-w-full max-h-full h-auto object-contain'
+      if (copy !== img) copy.style.display = 'contents'
       body.replaceChildren(copy)
       dialog.showModal()
     }
