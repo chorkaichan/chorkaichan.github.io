@@ -1,5 +1,4 @@
 ---
-import SectionContainer from '../components/SectionContainer.astro'
 import PageTitle from '../components/PageTitle.astro'
 import ScrollTopAndComment from '../components/ScrollTopAndComment.astro'
 import Comments from '../components/Comments.astro'
@@ -15,7 +14,6 @@ const t = messages[locale]
 const { date, title } = frontMatter
 ---
 
-<SectionContainer>
 <ScrollTopAndComment />
 <article>
   <div>
@@ -75,6 +73,5 @@ const { date, title } = frontMatter
     </div>
   </div>
 </article>
-</SectionContainer>
 <CodeCopy />
 <ImageZoom locale={locale} />

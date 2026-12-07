@@ -1,7 +1,6 @@
 ---
 import Avatar from '../components/Avatar.astro'
 import Tag from '../components/Tag.astro'
-import SectionContainer from '../components/SectionContainer.astro'
 import PageTitle from '../components/PageTitle.astro'
 import ScrollTopAndComment from '../components/ScrollTopAndComment.astro'
 import Comments from '../components/Comments.astro'
@@ -17,7 +16,6 @@ const { date, title, tags } = frontMatter
 const postDateTemplate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }
 ---
 
-<SectionContainer>
 <ScrollTopAndComment />
 <article>
   <div class="xl:divide-y xl:divide-gray-200 xl:dark:divide-gray-700">
@@ -140,6 +138,5 @@ const postDateTemplate = { weekday: 'long', year: 'numeric', month: 'long', day:
     </div>
   </div>
 </article>
-</SectionContainer>
 <CodeCopy />
 <ImageZoom locale={locale} />
